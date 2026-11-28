@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Petak Umpet: Kamuflase Desa</title>
+    <style>
+        /* ==================== RESET & VARIABEL TEMA NUSANTARA ==================== */
+        :root {
+            --bg-dark: #163314;
+            --bg-mid: #244d1f;
+            --panel-bg: rgba(18, 44, 18, 0.92);
+            --gold: #facc15;
+            --amber: #f59e0b;
+            --amber-dark: #b45309;
+            --cream: #fef9c3;
+            --text-light: #fffbeb;
+            --p1-color: #38bdf8;
+            --p2-color: #fb7185;
+            --p3-color: #34d399;
+            --p4-color: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Fredoka', 'Nunito', 'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at center, var(--bg-mid) 0%, var(--bg-dark) 100%);
+            color: var(--text-light);
+            touch-action: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==================== TOMBOL 3D RAMAH ANAK ==================== */
+        .btn-3d {
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 800;
+            border-radius: 18px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), 0 8px 16px rgba(0, 0, 0, 0.28);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-3d:active {
+            transform: translateY(4px) scale(0.98);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        /* ==================== BAR UTILITAS KANAN ATAS ==================== */
+        .top-utils {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .util-btn {
+            padding: 8px 13px;
+            font-size: 13px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+        }
+
+        .btn-amber {
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            color: #451a03;
+        }
+
+        .btn-emerald {
+            background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+            color: #022c22;
+        }
+
+        .btn-sky {
+            background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+            color: #ffffff;
+        }
+
+        .btn-rose {
+            background: linear-gradient(180deg, #fda4af 0%, #e11d48 100%);
+            color: #ffffff;
+        }
+
+        /* ==================== LAYAR 1: LOBBY / MENU UTAMA ==================== */
+        #screenLobby {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px 16px;
+            overflow-y: auto;
+            touch-action: pan-y;
+        }
+
+        .lobby-header {
+            text-align: center;
+            margin-top: 28px;
+            max-width: 780px;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(12, 34, 14, 0.85);
+            border: 2px solid rgba(250, 204, 21, 0.6);
+            color: #fde047;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .game-title {
+            font-size: clamp(24px, 4.8vw, 48px);
+            font-weight: 900;
+            line-height: 1.1;
+            color: #fde047;
+            text-shadow: 0 4px 0 #78350f, 0 8px 16px rgba(0, 0, 0, 0.65);
+            letter-spacing: 0.5px;
+        }
+
+        .game-subtitle {
+            font-size: clamp(12px, 1.8vw, 16px);
+            color: #dcfce7;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .lobby-box {
+            width: 100%;
+            max-width: 1040px;
+            background: var(--panel-bg);
+            border: 3px solid #facc15;
+            border-radius: 26px;
+            padding: 14px 16px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+            margin: auto 0;
+        }
+
+        .lobby-controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .count-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .count-label {
+            font-weight: 800;
+            color: #fde047;
+            font-size: 15px;
+        }
+
+        .count-btn {
+            padding: 7px 15px;
+            font-size: 14px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.1);
+            color: #dcfce7;
+        }
+
+        .count-btn.active {
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            color: #451a03;
+            border-color: #ffffff;
+            transform: scale(1.04);
+        }
+
+        .hint-strip {
+            font-size: 12px;
+            color: #fef08a;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        /* Grid Kartu Pemain */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .player-card {
+            border-radius: 22px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 3px solid rgba(255, 255, 255, 0.35);
+            background: rgba(15, 23, 42, 0.55);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-top {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .slot-badge {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .key-tag {
+            font-size: 10px;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 3px 7px;
+            border-radius: 8px;
+            color: #fde047;
+            font-weight: 700;
+        }
+
+        .name-input {
+            width: 100%;
+            text-align: center;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 15px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            padding: 6px 8px;
+            color: #ffffff;
+            margin-bottom: 8px;
+            outline: none;
+            touch-action: auto;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .name-input:focus {
+            border-color: #fde047;
+        }
+
+        .avatar-picker {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin: 2px 0;
+        }
+
+        .cycle-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            background: #15803d;
+            color: #ffffff;
+            font-size: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .avatar-meta {
+            text-align: center;
+            margin-top: 4px;
+            margin-bottom: 8px;
+        }
+
+        .avatar-name {
+            font-weight: 800;
+            font-size: 14px;
+            color: #fde047;
+        }
+
+        .avatar-desc {
+            font-size: 11px;
+            color: #bbf7d0;
+        }
+
+        .seeker-toggle-btn {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 800;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+        }
+
+        .seeker-toggle-btn.is-seeker {
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            color: #451a03;
+            border-color: #ffffff;
+        }
+
+        .btn-start-main {
+            margin-top: 10px;
+            padding: 14px 36px;
+            font-size: clamp(18px, 3vw, 26px);
+            border-radius: 24px;
+            border: 4px solid #fef9c3;
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 65%, #ea580c 100%);
+            color: #451a03;
+            letter-spacing: 0.5px;
+        }
+
+        /* ==================== LAYAR 2: ARENA PERMAINAN ==================== */
+        #screenGame {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        #villageCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* HUD Atas (Non-Blocking: pointer-events: none) */
+        .hud-top-center {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 92%;
+            max-width: 600px;
+        }
+
+        .phase-pill {
+            background: rgba(14, 38, 16, 0.92);
+            border: 3px solid #facc15;
+            border-radius: 999px;
+            padding: 6px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .round-tag {
+            background: #facc15;
+            color: #451a03;
+            font-weight: 900;
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .phase-text {
+            font-weight: 800;
+            font-size: clamp(12px, 2vw, 15px);
+            color: #fef08a;
+            text-align: center;
+        }
+
+        .timer-badge {
+            font-weight: 900;
+            font-size: clamp(16px, 2.5vw, 22px);
+            padding: 2px 11px;
+            border-radius: 14px;
+            min-width: 48px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+        }
+
+        .timer-hiding {
+            background: #f59e0b;
+            color: #451a03;
+        }
+
+        .timer-seeking {
+            background: #10b981;
+            color: #022c22;
+        }
+
+        .timer-urgent {
+            background: #e11d48;
+            color: #ffffff;
+            animation: pulseScale 0.6s infinite alternate;
+        }
+
+        @keyframes pulseScale {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        .toast-banner {
+            margin-top: 8px;
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            color: #451a03;
+            font-weight: 800;
+            font-size: 13px;
+            padding: 5px 16px;
+            border-radius: 999px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+        }
+
+        /* Kartu Mini Skor Sudut (pointer-events: none) */
+        .mini-hud {
+            position: absolute;
+            z-index: 25;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.84);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 14px;
+            padding: 5px 10px;
+            font-size: 11px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        /* ==================== KONTROL VIRTUAL MULTI-TOUCH 4 SUDUT ==================== */
+        .corner-pad {
+            position: absolute;
+            z-index: 35;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.42);
+            backdrop-filter: blur(4px);
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .pad-tl { top: 56px; left: 10px; }
+        .pad-tr { top: 56px; right: 10px; flex-direction: row-reverse; }
+        .pad-bl { bottom: 52px; left: 10px; }
+        .pad-br { bottom: 52px; right: 10px; flex-direction: row-reverse; }
+
+        .joy-base {
+            position: relative;
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.16);
+            border: 2px dashed rgba(255, 255, 255, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        .joy-stick {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+        }
+
+        .action-btn {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            color: #ffffff;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 11px;
+            line-height: 1.15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.42);
+            cursor: pointer;
+            touch-action: none;
+            transition: transform 0.08s ease;
+        }
+
+        .action-btn:active, .action-btn.pressed {
+            transform: scale(0.91) translateY(3px);
+        }
+
+        .action-btn.recharging {
+            filter: grayscale(0.55) brightness(0.8);
+        }
+
+        .act-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        /* ==================== MODAL AKHIR RONDE & PANDUAN ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: linear-gradient(180deg, #1b4319 0%, #102a0f 100%);
+            border: 4px solid #facc15;
+            border-radius: 28px;
+            width: 100%;
+            max-width: 620px;
+            max-height: 90vh;
+            overflow-y: auto;
+            touch-action: pan-y;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+        }
+
+        .score-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 18px 0;
+            text-align: left;
+        }
+
+        .score-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .modal-actions .btn-3d {
+            flex: 1 1 200px;
+            padding: 13px 18px;
+            font-size: 16px;
+        }
+
+        .rule-item {
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            padding: 12px;
+            text-align: left;
+            margin-bottom: 10px;
+            font-size: 13px;
+            line-height: 1.45;
+            color: #ecfdf5;
+        }
+
+        .rule-item h4 {
+            color: #fde047;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        @media (max-width: 640px) {
+            .joy-base { width: 74px; height: 74px; }
+            .joy-stick { width: 32px; height: 32px; }
+            .action-btn { width: 62px; height: 62px; font-size: 10px; }
+            .pad-tl, .pad-tr { top: 52px; }
+            .pad-bl, .pad-br { bottom: 48px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== TOMBOL UTILITAS KANAN ATAS ==================== -->
+    <div class="top-utils">
+        <button id="btnFullscreen" class="btn-3d util-btn btn-sky" onclick="toggleFullscreen()" title="Layar Penuh">
+            <span>⛶</span> <span id="fsLabel">Layar Penuh</span>
+        </button>
+        <button class="btn-3d util-btn btn-amber" onclick="openModal('modalRules')">
+            <span>📖</span> <span>Cara Main</span>
+        </button>
+        <button id="btnAudio" class="btn-3d util-btn btn-emerald" onclick="toggleAudio()" title="Suara">
+            <span id="audioIcon">🔊</span>
+        </button>
+        <button id="btnBackLobby" class="btn-3d util-btn btn-rose hidden" onclick="returnToLobby()">
+            <span>🏠</span> <span>Lobby</span>
+        </button>
+    </div>
+
+    <!-- ==================== LAYAR 1: LOBBY / PENGATURAN PEMAIN ==================== -->
+    <div id="screenLobby">
+        <div class="lobby-header">
+            <div class="badge-pill">
+                <span>🏮</span> Permainan Tradisional Anak Indonesia <span>🌿</span>
+            </div>
+            <h1 class="game-title">PETAK UMPET: KAMUFLASE DESA</h1>
+            <p class="game-subtitle">
+                Menyamarlah jadi gentong, semak, batu, keranjang, atau jamur desa — jangan sampai ketahuan lentera Penjaga!
+            </p>
+        </div>
+
+        <div class="lobby-box">
+            <div class="lobby-controls-row">
+                <div class="count-group">
+                    <span class="count-label">👥 Jumlah Pemain:</span>
+                    <button id="btnCount2" class="btn-3d count-btn active" onclick="setPlayerCount(2)">2 Pemain</button>
+                    <button id="btnCount3" class="btn-3d count-btn" onclick="setPlayerCount(3)">3 Pemain</button>
+                    <button id="btnCount4" class="btn-3d count-btn" onclick="setPlayerCount(4)">4 Pemain</button>
+                </div>
+                <div class="hint-strip">
+                    💡 Klik <strong>"Jadi Penjaga"</strong> pada kartu pemain yang akan mencari!
+                </div>
+            </div>
+
+            <div id="playersGrid" class="players-grid">
+                <!-- Kartu pemain dirender oleh JavaScript -->
+            </div>
+        </div>
+
+        <button id="btnStartGame" class="btn-3d btn-start-main" onclick="startMatch(true)">
+            <span>🚀</span> <span>MULAI MAIN!</span>
+        </button>
+    </div>
+
+    <!-- ==================== LAYAR 2: ARENA HALAMAN DESA ==================== -->
+    <div id="screenGame" class="hidden">
+        <canvas id="villageCanvas"></canvas>
+
+        <!-- HUD Atas Tengah (pointer-events: none agar tidak menghalangi sentuhan) -->
+        <div class="hud-top-center">
+            <div class="phase-pill">
+                <span id="hudRoundBadge" class="round-tag">Ronde 1</span>
+                <span id="hudPhaseText" class="phase-text">🙈 Penjaga Tutup Mata! Ayo Sembunyi!</span>
+                <span id="hudTimerBadge" class="timer-badge timer-hiding">12</span>
+            </div>
+            <div id="toastBanner" class="toast-banner hidden">
+                ✨ Bintang Kejutan muncul di halaman!
+            </div>
+        </div>
+
+        <!-- Mini Skor Pojok Layar (pointer-events: none) -->
+        <div id="miniHud0" class="mini-hud hidden" style="top: 10px; left: 10px; border-color: #38bdf8;"></div>
+        <div id="miniHud1" class="mini-hud hidden" style="top: 10px; right: 10px; border-color: #fb7185;"></div>
+        <div id="miniHud2" class="mini-hud hidden" style="bottom: 10px; left: 10px; border-color: #34d399;"></div>
+        <div id="miniHud3" class="mini-hud hidden" style="bottom: 10px; right: 10px; border-color: #fbbf24;"></div>
+
+        <!-- ==================== KONTROL MULTI-TOUCH 4 SUDUT LAYAR ==================== -->
+        <!-- Pemain 1 (Kiri Atas) -->
+        <div id="pad0" class="corner-pad pad-tl hidden" style="border-color: rgba(56, 189, 248, 0.75);">
+            <div class="joy-base" data-player="0">
+                <div id="stick0" class="joy-stick" style="background: radial-gradient(circle at 30% 30%, #bae6fd, #0284c7);"></div>
+            </div>
+            <button id="actBtn0" class="action-btn" data-player="0" style="background: linear-gradient(180deg, #38bdf8, #0369a1);">
+                <span id="actIcon0" class="act-icon">✨</span>
+                <span id="actText0">UBAH</span>
+            </button>
+        </div>
+
+        <!-- Pemain 2 (Kanan Atas) -->
+        <div id="pad1" class="corner-pad pad-tr hidden" style="border-color: rgba(251, 113, 133, 0.75);">
+            <div class="joy-base" data-player="1">
+                <div id="stick1" class="joy-stick" style="background: radial-gradient(circle at 30% 30%, #fecdd3, #e11d48);"></div>
+            </div>
+            <button id="actBtn1" class="action-btn" data-player="1" style="background: linear-gradient(180deg, #fb7185, #be123c);">
+                <span id="actIcon1" class="act-icon">✨</span>
+                <span id="actText1">UBAH</span>
+            </button>
+        </div>
+
+        <!-- Pemain 3 (Kiri Bawah) -->
+        <div id="pad2" class="corner-pad pad-bl hidden" style="border-color: rgba(52, 211, 153, 0.75);">
+            <div class="joy-base" data-player="2">
+                <div id="stick2" class="joy-stick" style="background: radial-gradient(circle at 30% 30%, #a7f3d0, #059669);"></div>
+            </div>
+            <button id="actBtn2" class="action-btn" data-player="2" style="background: linear-gradient(180deg, #34d399, #047857);">
+                <span id="actIcon2" class="act-icon">✨</span>
+                <span id="actText2">UBAH</span>
+            </button>
+        </div>
+
+        <!-- Pemain 4 (Kanan Bawah) -->
+        <div id="pad3" class="corner-pad pad-br hidden" style="border-color: rgba(251, 191, 36, 0.75);">
+            <div class="joy-base" data-player="3">
+                <div id="stick3" class="joy-stick" style="background: radial-gradient(circle at 30% 30%, #fef08a, #d97706);"></div>
+            </div>
+            <button id="actBtn3" class="action-btn" data-player="3" style="background: linear-gradient(180deg, #fbbf24, #b45309); color: #451a03;">
+                <span id="actIcon3" class="act-icon">✨</span>
+                <span id="actText3">UBAH</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL HASIL AKHIR RONDE ==================== -->
+    <div id="modalResult" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div id="resEmoji" style="font-size: 56px; margin-bottom: 4px;">🎉</div>
+            <div id="resRoundTag" class="badge-pill">Ronde 1 Selesai!</div>
+            <h2 id="resHeadline" style="font-size: clamp(22px, 4vw, 34px); color: #fde047; margin-top: 6px;">
+                Tim Pengumpet Berhasil Bersembunyi!
+            </h2>
+
+            <div id="resScoreList" class="score-list">
+                <!-- Daftar skor & lencana dirender oleh JavaScript -->
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-3d btn-emerald" onclick="playNextRoundRotate()">
+                    <span>🔄</span> <span>Main Lagi (Ganti Penjaga)</span>
+                </button>
+                <button class="btn-3d btn-amber" onclick="returnToLobby()">
+                    <span>🏠</span> <span>Kembali ke Lobby</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CARA BERMAIN ==================== -->
+    <div id="modalRules" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <h2 style="font-size: 26px; color: #fde047; margin-bottom: 12px;">📖 Cara Bermain Petak Umpet</h2>
+
+            <div class="rule-item">
+                <h4>1. Fase Sembunyi (12 Detik)</h4>
+                <p><strong>Penjaga</strong> tidur menutup mata di tengah Bale-bale desa (tombol Penjaga disembunyikan). <strong>Pengumpet</strong> berlari mencari tempat di halaman dan menekan <strong>✨ UBAH</strong> untuk menyamar menjadi Gentong Tanah, Semak Bunga, Batu Kali, Keranjang Bambu, atau Jamur!</p>
+            </div>
+
+            <div class="rule-item">
+                <h4>2. Fase Pencarian / Giliran Penjaga (45 Detik)</h4>
+                <p>Begitu hitungan selesai, <strong>seluruh tombol Pengumpet disembunyikan dan posisi mereka dikunci</strong> agar tidak terpencet oleh Penjaga! Hanya tombol <strong>Penjaga</strong> yang muncul. Gerakkan Penjaga mengelilingi halaman dan tekan <strong>🔦 SOROT!</strong> di dekat benda mencurigakan untuk menangkap Pengumpet!</p>
+            </div>
+
+            <div class="rule-item">
+                <h4>🎮 Kontrol Keyboard & Multi-Touch</h4>
+                <p>
+                    <strong>P1 (Biru):</strong> W A S D + Spasi &nbsp;|&nbsp;
+                    <strong>P2 (Merah):</strong> Tombol Panah + Enter<br>
+                    <strong>P3 (Hijau):</strong> I J K L + O &nbsp;|&nbsp;
+                    <strong>P4 (Kuning):</strong> T F G H + Y
+                </p>
+            </div>
+
+            <button class="btn-3d btn-amber" style="width: 100%; padding: 12px; font-size: 16px; margin-top: 6px;" onclick="closeModal('modalRules')">
+                Siap Bermain! 👍
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * PETAK UMPET: KAMUFLASE DESA
+         * Game Multiplayer Lokal 2-4 Pemain (Zero-CDN, Multi-Touch + Keyboard)
+         * ============================================================================
+         */
+
+        // --- 1. DATA KARAKTER NUSANTARA & OBJEK DESA ---
+        const AVATARS = [
+            { id: 'bima', name: 'Bima', desc: 'Anak Desa Pemberani', skin: '#f5c29b', outfit: '#2563eb', hat: '#92400e', type: 'boy' },
+            { id: 'sari', name: 'Sari', desc: 'Gadis Kebaya Ceria', skin: '#f8cba6', outfit: '#e11d48', hat: '#facc15', type: 'girl' },
+            { id: 'kancil', name: 'Kancil', desc: 'Si Cerdik Gesit', skin: '#d97706', outfit: '#fef3c7', hat: '#78350f', type: 'deer' },
+            { id: 'jalak', name: 'Jalak Bali', desc: 'Burung Indah Bali', skin: '#f8fafc', outfit: '#0284c7', hat: '#facc15', type: 'bird' }
+        ];
+
+        const SLOTS = [
+            { id: 0, tag: 'P1', colorName: 'Biru', hex: '#38bdf8', keys: 'WASD + Spasi' },
+            { id: 1, tag: 'P2', colorName: 'Merah', hex: '#fb7185', keys: 'Panah + Enter' },
+            { id: 2, tag: 'P3', colorName: 'Hijau', hex: '#34d399', keys: 'IJKL + O' },
+            { id: 3, tag: 'P4', colorName: 'Kuning', hex: '#fbbf24', keys: 'TFGH + Y' }
+        ];
+
+        const PROP_TYPES = [
+            { id: 'gentong', name: 'Gentong Tanah', r: 22 },
+            { id: 'semak', name: 'Semak Bunga', r: 25 },
+            { id: 'batu', name: 'Batu Kali', r: 23 },
+            { id: 'keranjang', name: 'Keranjang Bambu', r: 22 },
+            { id: 'jamur', name: 'Jamur Warna-warni', r: 21 }
+        ];
+
+        // --- 2. STATE LOBBY & KONFIGURASI PEMAIN ---
+        let numPlayers = 2;
+        let selectedSeekerIdx = 0; // Default Pemain 1 menjadi Penjaga
+        let roundNumber = 1;
+        let playerConfigs = [
+            { name: 'Bima', avatarIdx: 0, totalScore: 0 },
+            { name: 'Sari', avatarIdx: 1, totalScore: 0 },
+            { name: 'Kancil', avatarIdx: 2, totalScore: 0 },
+            { name: 'Jalak Bali', avatarIdx: 3, totalScore: 0 }
+        ];
+
+        // --- 3. SISTEM AUDIO WEB AUDIO API (AMAN DENGAN TRY/CATCH) ---
+        let soundOn = true;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                return audioCtx;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.16, delay = 0) {
+            if (!soundOn) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime + delay;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freqStart, now);
+                if (freqEnd && freqEnd !== freqStart) {
+                    osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+                }
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {
+                // Abaikan jika browser membatasi audio
+            }
+        }
+
+        function playClickSound() {
+            playTone(540, 820, 0.08, 'sine', 0.14);
+        }
+
+        function playPoofSound() {
+            playTone(280, 780, 0.18, 'sine', 0.18);
+            playTone(660, 1046, 0.2, 'triangle', 0.12, 0.05);
+        }
+
+        function playLanternSound() {
+            playTone(360, 740, 0.16, 'sine', 0.2);
+            playTone(740, 420, 0.18, 'sine', 0.15, 0.15);
+        }
+
+        function playCatchSound() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                playTone(f, f * 1.05, 0.2, 'triangle', 0.2, idx * 0.055);
+            });
+        }
+
+        function playTickSound(urgent) {
+            playTone(urgent ? 880 : 460, urgent ? 1120 : 340, 0.12, 'triangle', 0.18);
+        }
+
+        function playWinMelody() {
+            const notes = [523.25, 587.33, 659.25, 783.99, 659.25, 1046.5];
+            notes.forEach((f, i) => {
+                playTone(f, f, i === notes.length - 1 ? 0.45 : 0.15, 'triangle', 0.2, i * 0.14);
+            });
+        }
+
+        function toggleAudio() {
+            soundOn = !soundOn;
+            document.getElementById('audioIcon').textContent = soundOn ? '🔊' : '🔇';
+            if (soundOn) playClickSound();
+        }
+
+        function toggleFullscreen() {
+            playClickSound();
+            try {
+                const docEl = document.documentElement;
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+                    else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                }
+            } catch (e) {
+                // Abaikan jika fullscreen dibatasi lingkungan iframe
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            const lbl = document.getElementById('fsLabel');
+            if (lbl) lbl.textContent = isFs ? 'Keluar' : 'Layar Penuh';
+            resizeCanvas();
+        });
+
+        // --- 4. RENDER & INTERAKSI LOBBY ---
+        function setPlayerCount(count) {
+            playClickSound();
+            numPlayers = count;
+            if (selectedSeekerIdx >= numPlayers) {
+                selectedSeekerIdx = 0;
+            }
+            [2, 3, 4].forEach(n => {
+                const btn = document.getElementById(`btnCount${n}`);
+                if (btn) {
+                    if (n === count) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                }
+            });
+            renderLobbyCards();
+        }
+
+        function chooseSeeker(pIdx) {
+            playClickSound();
+            selectedSeekerIdx = pIdx;
+            renderLobbyCards();
+        }
+
+        function cyclePlayerAvatar(pIdx, dir) {
+            playClickSound();
+            playerConfigs[pIdx].avatarIdx = (playerConfigs[pIdx].avatarIdx + dir + AVATARS.length) % AVATARS.length;
+            const newAv = AVATARS[playerConfigs[pIdx].avatarIdx];
+            if (AVATARS.some(a => a.name === playerConfigs[pIdx].name)) {
+                playerConfigs[pIdx].name = newAv.name;
+            }
+            renderLobbyCards();
+        }
+
+        function changePlayerName(pIdx, val) {
+            const clean = val.trim();
+            playerConfigs[pIdx].name = clean || AVATARS[playerConfigs[pIdx].avatarIdx].name;
+        }
+
+        function renderLobbyCards() {
+            const grid = document.getElementById('playersGrid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < numPlayers; i++) {
+                const slot = SLOTS[i];
+                const cfg = playerConfigs[i];
+                const av = AVATARS[cfg.avatarIdx];
+                const isSeeker = (i === selectedSeekerIdx);
+
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.style.borderColor = slot.hex;
+
+                card.innerHTML = `
+                    <div class="card-top">
+                        <span class="slot-badge" style="background:${slot.hex};">${slot.tag} • ${slot.colorName}</span>
+                        <span class="key-tag">${slot.keys}</span>
+                    </div>
+                    <input class="name-input" type="text" maxlength="12" value="${cfg.name}"
+                        onchange="changePlayerName(${i}, this.value)"
+                        oninput="changePlayerName(${i}, this.value)"
+                        placeholder="${av.name}" />
+                    <div class="avatar-picker">
+                        <button type="button" class="btn-3d cycle-btn" onclick="cyclePlayerAvatar(${i}, -1)">◀</button>
+                        <canvas id="lobbyCanvas_${i}" width="74" height="74"></canvas>
+                        <button type="button" class="btn-3d cycle-btn" onclick="cyclePlayerAvatar(${i}, 1)">▶</button>
+                    </div>
+                    <div class="avatar-meta">
+                        <div class="avatar-name">${av.name}</div>
+                        <div class="avatar-desc">${av.desc}</div>
+                    </div>
+                    <button type="button" class="btn-3d seeker-toggle-btn ${isSeeker ? 'is-seeker' : ''}" onclick="chooseSeeker(${i})">
+                        ${isSeeker ? '🏮 PENJAGA (PENCARI)' : '🎭 Jadi Penjaga'}
+                    </button>
+                `;
+                grid.appendChild(card);
+
+                // Gambar karakter pada mini-canvas lobby
+                const miniCanvas = document.getElementById(`lobbyCanvas_${i}`);
+                if (miniCanvas) {
+                    const mCtx = miniCanvas.getContext('2d');
+                    drawAvatarCharacter(mCtx, 37, 45, 22, av, slot.hex, false, 0, false);
+                }
+            }
+        }
+
+        // --- 5. LOGIKA INTI ARENA DESA & FASE GILIRAN ---
+        const canvas = document.getElementById('villageCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Ukuran dunia virtual tetap (1200x800) agar proporsional di semua layar
+        const WORLD_W = 1200;
+        const WORLD_H = 800;
+        let viewScale = 1;
+        let viewOffsetX = 0;
+        let viewOffsetY = 0;
+
+        // Batas area bermain di dalam pagar halaman desa
+        const BOUNDS = { left: 105, right: 1095, top: 105, bottom: 695 };
+        // Bale-bale (gazebo tengah) tempat Penjaga tidur saat Fase 1
+        const GAZEBO = { x: 600, y: 390, w: 176, h: 112 };
+
+        let gameRunning = false;
+        let rafId = null;
+        let lastFrameTime = 0;
+        let phase = 'HIDING'; // 'HIDING' (12s) -> 'SEEKING' (45s)
+        let phaseTimeLeft = 12;
+        let secondTimer = 0;
+
+        let players = [];
+        let decoyProps = [];
+        let particles = [];
+        let floatingTexts = [];
+        let lanternPulses = [];
+        let grassDecor = [];
+        let steppingStones = [];
+        let toastTimer = null;
+
+        // Input Multi-Touch & Keyboard
+        const touchVectors = [
+            { vx: 0, vy: 0 },
+            { vx: 0, vy: 0 },
+            { vx: 0, vy: 0 },
+            { vx: 0, vy: 0 }
+        ];
+        const activePointers = new Map(); // pointerId -> { pIdx, baseEl, stickEl }
+        const keysPressed = {};
+
+        function resizeCanvas() {
+            const w = window.innerWidth || document.documentElement.clientWidth || 1024;
+            const h = window.innerHeight || document.documentElement.clientHeight || 640;
+            canvas.width = Math.max(300, w);
+            canvas.height = Math.max(240, h);
+
+            viewScale = Math.min(canvas.width / WORLD_W, canvas.height / WORLD_H);
+            viewOffsetX = (canvas.width - WORLD_W * viewScale) / 2;
+            viewOffsetY = (canvas.height - WORLD_H * viewScale) / 2;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function showToast(msg, duration = 2600) {
+            const el = document.getElementById('toastBanner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
+        }
+
+        function startMatch(resetAllScores) {
+            playClickSound();
+
+            if (resetAllScores) {
+                roundNumber = 1;
+                playerConfigs.forEach(p => p.totalScore = 0);
+            }
+
+            // Transisi layar Lobby -> Game secara langsung dan pasti
+            document.getElementById('screenLobby').classList.add('hidden');
+            document.getElementById('modalResult').classList.add('hidden');
+            document.getElementById('modalRules').classList.add('hidden');
+            document.getElementById('screenGame').classList.remove('hidden');
+            document.getElementById('btnBackLobby').classList.remove('hidden');
+
+            initRound();
+        }
+
+        function playNextRoundRotate() {
+            roundNumber++;
+            selectedSeekerIdx = (selectedSeekerIdx + 1) % numPlayers;
+            startMatch(false);
+        }
+
+        function returnToLobby() {
+            playClickSound();
+            gameRunning = false;
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            resetAllTouchControls();
+
+            document.getElementById('modalResult').classList.add('hidden');
+            document.getElementById('screenGame').classList.add('hidden');
+            document.getElementById('btnBackLobby').classList.add('hidden');
+            document.getElementById('screenLobby').classList.remove('hidden');
+            renderLobbyCards();
+        }
+
+        function initRound() {
+            resizeCanvas();
+
+            phase = 'HIDING';
+            phaseTimeLeft = 12;
+            secondTimer = 0;
+
+            particles = [];
+            floatingTexts = [];
+            lanternPulses = [];
+
+            buildVillageDecor();
+            spawnDecoyProps(28);
+            spawnPlayers();
+
+            // Terapkan visibilitas kontrol sesuai Fase 1 (Hanya Pengumpet yang tampil!)
+            applyPhaseControlVisibility();
+            updatePhaseHud();
+            updateCornerScoreHuds();
+
+            if (rafId) cancelAnimationFrame(rafId);
+            gameRunning = true;
+            lastFrameTime = performance.now();
+            rafId = requestAnimationFrame(gameLoop);
+        }
+
+        function buildVillageDecor() {
+            grassDecor = [];
+            const flowerColors = ['#f43f5e', '#facc15', '#ffffff', '#38bdf8'];
+            for (let i = 0; i < 65; i++) {
+                grassDecor.push({
+                    x: BOUNDS.left + 20 + Math.random() * (BOUNDS.right - BOUNDS.left - 40),
+                    y: BOUNDS.top + 20 + Math.random() * (BOUNDS.bottom - BOUNDS.top - 40),
+                    scale: 0.75 + Math.random() * 0.55,
+                    hasFlower: Math.random() < 0.45,
+                    color: flowerColors[i % flowerColors.length]
+                });
+            }
+
+            steppingStones = [];
+            // Jalan setapak melingkar di sekitar gazebo
+            for (let a = 0; a < Math.PI * 2; a += Math.PI / 7) {
+                steppingStones.push({
+                    x: GAZEBO.x + Math.cos(a) * 165,
+                    y: GAZEBO.y + Math.sin(a) * 125,
+                    rx: 18,
+                    ry: 12,
+                    rot: a
+                });
+            }
+        }
+
+        function spawnDecoyProps(count) {
+            decoyProps = [];
+            let attempts = 0;
+            while (decoyProps.length < count && attempts < 600) {
+                attempts++;
+                const x = BOUNDS.left + 45 + Math.random() * (BOUNDS.right - BOUNDS.left - 90);
+                const y = BOUNDS.top + 45 + Math.random() * (BOUNDS.bottom - BOUNDS.top - 90);
+
+                // Hindari area tengah Gazebo tempat Penjaga tidur
+                if (Math.abs(x - GAZEBO.x) < GAZEBO.w * 0.72 && Math.abs(y - GAZEBO.y) < GAZEBO.h * 0.78) {
+                    continue;
+                }
+
+                // Hindari tumpukan prop yang terlalu berdempetan
+                const tooClose = decoyProps.some(d => Math.hypot(d.x - x, d.y - y) < 56);
+                if (tooClose) continue;
+
+                decoyProps.push({
+                    x,
+                    y,
+                    typeIdx: decoyProps.length % PROP_TYPES.length,
+                    shakeTimer: 0
+                });
+            }
+        }
+
+        function spawnPlayers() {
+            players = [];
+            const hiderStarts = [
+                { x: 245, y: 225 },
+                { x: 955, y: 225 },
+                { x: 245, y: 575 },
+                { x: 955, y: 575 }
+            ];
+            let hIdx = 0;
+
+            for (let i = 0; i < numPlayers; i++) {
+                const isSeeker = (i === selectedSeekerIdx);
+                const slot = SLOTS[i];
+                const cfg = playerConfigs[i];
+                const av = AVATARS[cfg.avatarIdx];
+
+                const pos = isSeeker
+                    ? { x: GAZEBO.x, y: GAZEBO.y + 8 }
+                    : hiderStarts[hIdx++ % hiderStarts.length];
+
+                players.push({
+                    playerIdx: i,
+                    name: cfg.name,
+                    slot,
+                    avatar: av,
+                    role: isSeeker ? 'SEEKER' : 'HIDER',
+                    x: pos.x,
+                    y: pos.y,
+                    isMoving: false,
+                    walkCycle: 0,
+                    propIdx: i % PROP_TYPES.length,
+                    caught: false,
+                    caughtAtSecond: 0,
+                    morphCount: 0,
+                    caughtCount: 0,
+                    roundScore: 0,
+                    lanternCooldown: 0,
+                    lanternMaxCooldown: 0.7,
+                    lanternRadius: 122
+                });
+
+                // Atur label tombol aksi masing-masing pemain
+                const iconEl = document.getElementById(`actIcon${i}`);
+                const textEl = document.getElementById(`actText${i}`);
+                if (isSeeker) {
+                    if (iconEl) iconEl.textContent = '🔦';
+                    if (textEl) textEl.textContent = 'SOROT!';
+                } else {
+                    if (iconEl) iconEl.textContent = '✨';
+                    if (textEl) textEl.textContent = 'UBAH';
+                }
+            }
+
+            // Tampilkan mini HUD untuk pemain yang aktif
+            for (let i = 0; i < 4; i++) {
+                const hud = document.getElementById(`miniHud${i}`);
+                if (hud) {
+                    if (i < numPlayers) hud.classList.remove('hidden');
+                    else hud.classList.add('hidden');
+                }
+            }
+        }
+
+        /**
+         * ATURAN KETAT VISIBILITAS TOMBOL BERDASARKAN FASE GILIRAN:
+         * - Fase 1 ('HIDING'): HANYA tombol Pengumpet (Hiders) yang tampil (`display: flex`).
+         *   Tombol Penjaga (Seeker) disembunyikan (`display: none`).
+         * - Fase 2 ('SEEKING'): HANYA tombol Penjaga (Seeker) yang tampil (`display: flex`).
+         *   SELURUH tombol Pengumpet (Hiders) disembunyikan (`display: none`) dan inputnya di-reset!
+         */
+        function applyPhaseControlVisibility() {
+            resetAllTouchControls();
+
+            for (let i = 0; i < 4; i++) {
+                const pad = document.getElementById(`pad${i}`);
+                if (!pad) continue;
+
+                if (i >= numPlayers || !players[i]) {
+                    pad.classList.add('hidden');
+                    pad.style.display = 'none';
+                    continue;
+                }
+
+                const p = players[i];
+                let visible = false;
+                if (phase === 'HIDING') {
+                    visible = (p.role === 'HIDER');
+                } else if (phase === 'SEEKING') {
+                    visible = (p.role === 'SEEKER');
+                }
+
+                if (visible) {
+                    pad.classList.remove('hidden');
+                    pad.style.display = 'flex';
+                } else {
+                    pad.classList.add('hidden');
+                    pad.style.display = 'none';
+                }
+            }
+        }
+
+        function resetAllTouchControls() {
+            activePointers.clear();
+            for (let i = 0; i < 4; i++) {
+                touchVectors[i].vx = 0;
+                touchVectors[i].vy = 0;
+                const stick = document.getElementById(`stick${i}`);
+                if (stick) stick.style.transform = 'translate(0px, 0px)';
+                const btn = document.getElementById(`actBtn${i}`);
+                if (btn) btn.classList.remove('pressed', 'recharging');
+            }
+        }
+
+        // --- 6. AKSI TOMBOL PEMAIN (UBAH WUJUD & SOROT LENTERA) ---
+        function triggerPlayerAction(pIdx) {
+            if (!gameRunning) return;
+            const p = players[pIdx];
+            if (!p) return;
+
+            // FASE 1: Hanya Pengumpet yang bisa menggunakan tombol ✨ UBAH
+            if (phase === 'HIDING') {
+                if (p.role !== 'HIDER' || p.caught) return;
+
+                // Cek apakah ada benda desa asli di dekat Pengumpet untuk ditiru langsung, atau ganti ke jenis berikutnya
+                let nearestDecoy = null;
+                let nearestDist = 66;
+                decoyProps.forEach(d => {
+                    const dist = Math.hypot(d.x - p.x, d.y - p.y);
+                    if (dist < nearestDist && d.typeIdx !== p.propIdx) {
+                        nearestDist = dist;
+                        nearestDecoy = d;
+                    }
+                });
+
+                if (nearestDecoy) {
+                    p.propIdx = nearestDecoy.typeIdx;
+                } else {
+                    p.propIdx = (p.propIdx + 1) % PROP_TYPES.length;
+                }
+
+                p.morphCount++;
+                playPoofSound();
+                spawnParticles(p.x, p.y, '#fef08a', 14);
+                addFloatingText(p.x, p.y - 30, `✨ ${PROP_TYPES[p.propIdx].name}!`, '#fef08a');
+                return;
+            }
+
+            // FASE 2: Hanya Penjaga yang bisa menggunakan tombol 🔦 SOROT!
+            if (phase === 'SEEKING') {
+                if (p.role !== 'SEEKER') return;
+                if (p.lanternCooldown > 0) return;
+
+                p.lanternCooldown = p.lanternMaxCooldown;
+                playLanternSound();
+
+                // Gelombang cahaya lentera
+                lanternPulses.push({
+                    x: p.x,
+                    y: p.y,
+                    r: 18,
+                    maxR: p.lanternRadius,
+                    alpha: 0.95
+                });
+
+                // Periksa semua Pengumpet dalam jangkauan lentera
+                let caughtAnyone = false;
+                players.forEach(target => {
+                    if (target.role === 'HIDER' && !target.caught) {
+                        const dist = Math.hypot(target.x - p.x, target.y - p.y);
+                        if (dist <= p.lanternRadius + 14) {
+                            caughtAnyone = true;
+                            handleCatchHider(p, target);
+                        }
+                    }
+                });
+
+                // Goyangkan benda desa asli di sekitar sorotan lentera
+                decoyProps.forEach(d => {
+                    if (Math.hypot(d.x - p.x, d.y - p.y) <= p.lanternRadius) {
+                        d.shakeTimer = 0.45;
+                    }
+                });
+
+                if (!caughtAnyone) {
+                    // Tampilkan efek "Kosong!" dengan kepulan debu kecil
+                    spawnParticles(p.x, p.y, '#e2e8f0', 10);
+                    addFloatingText(p.x, p.y - 42, '💨 Kosong!', '#e2e8f0');
+                }
+            }
+        }
+
+        function handleCatchHider(seeker, hider) {
+            hider.caught = true;
+            hider.caughtAtSecond = 45 - phaseTimeLeft;
+            seeker.caughtCount++;
+
+            const bonus = 120 + Math.round(phaseTimeLeft * 1.5);
+            seeker.roundScore += bonus;
+
+            playCatchSound();
+            spawnParticles(hider.x, hider.y, hider.slot.hex, 24);
+            addFloatingText(hider.x, hider.y - 34, `🎉 KETANGKAP! +${bonus}`, '#fde047');
+            showToast(`🔦 ${seeker.name} menemukan ${hider.name}!`, 2500);
+
+            updateCornerScoreHuds();
+
+            const stillHidden = players.filter(pl => pl.role === 'HIDER' && !pl.caught);
+            if (stillHidden.length === 0) {
+                seeker.roundScore += 100; // Bonus Sapu Bersih
+                setTimeout(() => endRound('SEEKER_WIN'), 750);
+            }
+        }
+
+        // --- 7. UPDATE SIMULASI PER FRAME ---
+        function updateSimulation(dt) {
+            // Update Timer Hitung Mundur
+            secondTimer += dt;
+            if (secondTimer >= 1.0) {
+                secondTimer -= 1.0;
+                phaseTimeLeft--;
+
+                if (phase === 'HIDING') {
+                    if (phaseTimeLeft > 0) {
+                        playTickSound(phaseTimeLeft <= 3);
+                    } else {
+                        // Transisi ke Fase 2: Giliran Penjaga Mencari!
+                        phase = 'SEEKING';
+                        phaseTimeLeft = 45;
+
+                        // Bekukan seluruh Pengumpet di posisi persembunyian terakhir mereka
+                        players.forEach(pl => {
+                            if (pl.role === 'HIDER') {
+                                pl.isMoving = false;
+                                pl.walkCycle = 0;
+                            }
+                        });
+
+                        // Sembunyikan seluruh tombol Pengumpet & munculkan tombol Penjaga!
+                        applyPhaseControlVisibility();
+                        playTickSound(true);
+
+                        const seeker = players[selectedSeekerIdx];
+                        spawnParticles(seeker.x, seeker.y, '#fde047', 22);
+                        showToast(`🔦 Giliran ${seeker.name} mencari! Pengumpet diam mematung!`, 3200);
+                    }
+                } else if (phase === 'SEEKING') {
+                    if (phaseTimeLeft <= 5 && phaseTimeLeft > 0) {
+                        playTickSound(true);
+                    }
+                    if (phaseTimeLeft <= 0) {
+                        endRound('HIDERS_WIN');
+                        return;
+                    }
+                }
+                updatePhaseHud();
+            }
+
+            // Update Pergerakan Pemain sesuai Fase
+            players.forEach(p => {
+                // Cooldown tombol lentera Penjaga
+                if (p.lanternCooldown > 0) {
+                    p.lanternCooldown = Math.max(0, p.lanternCooldown - dt);
+                    const btn = document.getElementById(`actBtn${p.playerIdx}`);
+                    if (btn) {
+                        if (p.lanternCooldown > 0) btn.classList.add('recharging');
+                        else btn.classList.remove('recharging');
+                    }
+                }
+
+                // Tentukan apakah pemain ini boleh bergerak di fase sekarang:
+                // - Fase HIDING: Hanya HIDER yang boleh bergerak; SEEKER tidur di gazebo.
+                // - Fase SEEKING: Hanya SEEKER yang boleh bergerak; HIDER terkunci diam di tempat sembunyinya!
+                const canMoveNow = (phase === 'HIDING' && p.role === 'HIDER') ||
+                                   (phase === 'SEEKING' && p.role === 'SEEKER');
+
+                if (!canMoveNow) {
+                    p.isMoving = false;
+                    p.walkCycle = 0;
+                    return;
+                }
+
+                const kb = getKeyboardVector(p.playerIdx);
+                const tv = touchVectors[p.playerIdx];
+                let ix = kb.vx + tv.vx;
+                let iy = kb.vy + tv.vy;
+                const mag = Math.hypot(ix, iy);
+                if (mag > 1) {
+                    ix /= mag;
+                    iy /= mag;
+                }
+
+                const speed = p.role === 'SEEKER' ? 245 : 220;
+                if (mag > 0.12) {
+                    p.isMoving = true;
+                    p.walkCycle += dt * 16;
+                    p.x += ix * speed * dt;
+                    p.y += iy * speed * dt;
+
+                    // Batas pagar halaman desa
+                    p.x = Math.max(BOUNDS.left + 22, Math.min(BOUNDS.right - 22, p.x));
+                    p.y = Math.max(BOUNDS.top + 22, Math.min(BOUNDS.bottom - 22, p.y));
+                } else {
+                    p.isMoving = false;
+                    p.walkCycle = 0;
+                }
+            });
+
+            // Update goyangan benda desa
+            decoyProps.forEach(d => {
+                if (d.shakeTimer > 0) d.shakeTimer = Math.max(0, d.shakeTimer - dt);
+            });
+
+            // Update gelombang lentera
+            for (let i = lanternPulses.length - 1; i >= 0; i--) {
+                const lp = lanternPulses[i];
+                lp.r += 340 * dt;
+                lp.alpha -= 2.4 * dt;
+                if (lp.alpha <= 0) lanternPulses.splice(i, 1);
+            }
+
+            // Update partikel
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.alpha -= pt.decay * dt;
+                if (pt.alpha <= 0) particles.splice(i, 1);
+            }
+
+            // Update teks melayang
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 36 * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        function updatePhaseHud() {
+            document.getElementById('hudRoundBadge').textContent = `Ronde ${roundNumber}`;
+            const textEl = document.getElementById('hudPhaseText');
+            const timerEl = document.getElementById('hudTimerBadge');
+            timerEl.textContent = phaseTimeLeft;
+
+            if (phase === 'HIDING') {
+                textEl.textContent = '🙈 Penjaga Tidur! Pengumpet Ayo Sembunyi!';
+                timerEl.className = 'timer-badge timer-hiding';
+            } else {
+                const seeker = players[selectedSeekerIdx];
+                textEl.textContent = `🔦 Giliran ${seeker ? seeker.name : 'Penjaga'} Mencari!`;
+                timerEl.className = phaseTimeLeft <= 10 ? 'timer-badge timer-urgent' : 'timer-badge timer-seeking';
+            }
+        }
+
+        function updateCornerScoreHuds() {
+            players.forEach((p, i) => {
+                const hud = document.getElementById(`miniHud${i}`);
+                if (!hud) return;
+                const roleTxt = p.role === 'SEEKER' ? '🔦 Penjaga' : (p.caught ? '👀 Ketangkap' : '🎭 Ngumpet');
+                const total = playerConfigs[i].totalScore + p.roundScore;
+                hud.innerHTML = `
+                    <div style="font-weight:800; color:#fff;">${p.name} <span style="color:#fde047;">(${roleTxt})</span></div>
+                    <div style="color:#bbf7d0; font-weight:700;">Skor: ${total} pts</div>
+                `;
+            });
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                const spd = 35 + Math.random() * 85;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(a) * spd,
+                    vy: Math.sin(a) * spd,
+                    size: 5 + Math.random() * 7,
+                    color,
+                    alpha: 1.0,
+                    decay: 1.9 + Math.random() * 0.7
+                });
+            }
+        }
+
+        function addFloatingText(x, y, text, color) {
+            floatingTexts.push({ x, y, text, color, life: 1.15 });
+        }
+
+        // --- 8. RENDER HALAMAN DESA NUSANTARA ---
+        function renderScene() {
+            ctx.save();
+            ctx.fillStyle = '#143012';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.translate(viewOffsetX, viewOffsetY);
+            ctx.scale(viewScale, viewScale);
+
+            // 1. Rumput Hijau Halaman Desa
+            const grad = ctx.createRadialGradient(WORLD_W / 2, WORLD_H / 2, 70, WORLD_W / 2, WORLD_H / 2, 720);
+            grad.addColorStop(0, '#65a30d');
+            grad.addColorStop(0.65, '#4d7c0f');
+            grad.addColorStop(1, '#365314');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+            // 2. Jalan Batu Setapak
+            steppingStones.forEach(st => {
+                ctx.save();
+                ctx.translate(st.x, st.y);
+                ctx.rotate(st.rot);
+                ctx.fillStyle = '#d6d3d1';
+                ctx.strokeStyle = '#78716c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, st.rx, st.ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 3. Rumput & Bunga Kecil
+            grassDecor.forEach(g => {
+                ctx.save();
+                ctx.translate(g.x, g.y);
+                ctx.scale(g.scale, g.scale);
+                ctx.strokeStyle = '#3f6212';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-4, 4); ctx.lineTo(-6, -3);
+                ctx.moveTo(0, 4); ctx.lineTo(0, -5);
+                ctx.moveTo(4, 4); ctx.lineTo(6, -3);
+                ctx.stroke();
+                if (g.hasFlower) {
+                    ctx.fillStyle = g.color;
+                    ctx.beginPath();
+                    ctx.arc(0, -6, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+
+            // 4. Pagar Kayu Keliling Halaman
+            drawFence();
+
+            // 5. Lantai Bale-Bale (Gazebo Tengah)
+            drawGazeboBase();
+
+            // 6. Gabungkan Benda Desa Asli & Pemain berdasar posisi Y (kedalaman 2.5D)
+            const drawList = [];
+            decoyProps.forEach(d => drawList.push({ kind: 'DECOY', y: d.y, data: d }));
+            players.forEach(p => drawList.push({ kind: 'PLAYER', y: p.y, data: p }));
+            drawList.sort((a, b) => a.y - b.y);
+
+            drawList.forEach(item => {
+                if (item.kind === 'DECOY') {
+                    const d = item.data;
+                    const shakeX = d.shakeTimer > 0 ? Math.sin(d.shakeTimer * 48) * 4 : 0;
+                    drawVillageProp(ctx, d.x + shakeX, d.y, d.typeIdx, false, 0, null);
+                } else {
+                    drawPlayerOnCanvas(item.data);
+                }
+            });
+
+            // 7. Atap Bale-Bale Semi-Transparan
+            drawGazeboRoof();
+
+            // 8. Gelombang Cahaya Sorot Lentera
+            lanternPulses.forEach(lp => {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(lp.x, lp.y, lp.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(254, 240, 138, ${lp.alpha * 0.35})`;
+                ctx.fill();
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = `rgba(250, 204, 21, ${lp.alpha})`;
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 9. Partikel
+            particles.forEach(pt => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, pt.alpha);
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // 10. Teks Pop-Up
+            floatingTexts.forEach(ft => {
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+                ctx.font = 'bold 18px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+
+            ctx.restore();
+        }
+
+        function drawFence() {
+            const { left, right, top, bottom } = BOUNDS;
+            ctx.save();
+            ctx.fillStyle = '#92400e';
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 2;
+
+            ctx.fillRect(left - 12, top - 16, right - left + 24, 12);
+            ctx.strokeRect(left - 12, top - 16, right - left + 24, 12);
+            ctx.fillRect(left - 12, bottom + 4, right - left + 24, 12);
+            ctx.strokeRect(left - 12, bottom + 4, right - left + 24, 12);
+
+            ctx.fillRect(left - 16, top - 12, 12, bottom - top + 24);
+            ctx.strokeRect(left - 16, top - 12, 12, bottom - top + 24);
+            ctx.fillRect(right + 4, top - 12, 12, bottom - top + 24);
+            ctx.strokeRect(right + 4, top - 12, 12, bottom - top + 24);
+
+            ctx.fillStyle = '#b45309';
+            for (let x = left; x <= right; x += 70) {
+                ctx.fillRect(x - 6, top - 24, 12, 24);
+                ctx.strokeRect(x - 6, top - 24, 12, 24);
+                ctx.fillRect(x - 6, bottom, 12, 24);
+                ctx.strokeRect(x - 6, bottom, 12, 24);
+            }
+            ctx.restore();
+        }
+
+        function drawGazeboBase() {
+            const x = GAZEBO.x - GAZEBO.w / 2;
+            const y = GAZEBO.y - GAZEBO.h / 2;
+            ctx.save();
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.beginPath();
+            ctx.roundRect(x + 6, y + 10, GAZEBO.w, GAZEBO.h, 14);
+            ctx.fill();
+
+            ctx.fillStyle = '#d97706';
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(x, y, GAZEBO.w, GAZEBO.h, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(120, 53, 15, 0.45)';
+            ctx.lineWidth = 2;
+            for (let bx = x + 18; bx < x + GAZEBO.w - 10; bx += 18) {
+                ctx.beginPath();
+                ctx.moveTo(bx, y + 4);
+                ctx.lineTo(bx, y + GAZEBO.h - 4);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawGazeboRoof() {
+            const x = GAZEBO.x - GAZEBO.w / 2 - 14;
+            const y = GAZEBO.y - GAZEBO.h / 2 - 44;
+            const w = GAZEBO.w + 28;
+            const h = 44;
+
+            ctx.save();
+            ctx.globalAlpha = 0.85;
+            ctx.fillStyle = '#92400e';
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 3;
+
+            ctx.beginPath();
+            ctx.moveTo(GAZEBO.x, y - 16);
+            ctx.lineTo(x + w, y + h);
+            ctx.lineTo(x, y + h);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPlayerOnCanvas(p) {
+            if (p.role === 'SEEKER') {
+                // Aura cahaya lentera saat Fase Pencarian + Indikator Recharge Bar
+                if (phase === 'SEEKING') {
+                    const glow = ctx.createRadialGradient(p.x, p.y, 15, p.x, p.y, p.lanternRadius);
+                    glow.addColorStop(0, 'rgba(254, 240, 138, 0.36)');
+                    glow.addColorStop(0.7, 'rgba(251, 191, 36, 0.14)');
+                    glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                    ctx.fillStyle = glow;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.lanternRadius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Cincin batas jangkauan lentera
+                    ctx.save();
+                    ctx.setLineDash([8, 6]);
+                    ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.lanternRadius, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                const isBlindfolded = (phase === 'HIDING');
+                drawAvatarCharacter(ctx, p.x, p.y, 23, p.avatar, p.slot.hex, p.isMoving, p.walkCycle, isBlindfolded);
+
+                // Lentera di tangan Penjaga
+                const lx = p.x + 21;
+                const ly = p.y + 2 + Math.sin(p.walkCycle) * 2;
+                ctx.save();
+                ctx.fillStyle = '#fef08a';
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(lx - 6, ly - 8, 12, 16, 4);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+
+                drawNamePill(p.x, p.y - 35, `🔦 ${p.name}`, p.slot.hex);
+
+                // Jika Fase 1: Bubble "Zzz..." tidur di gazebo
+                if (isBlindfolded) {
+                    const floatZ = Math.sin(performance.now() / 260) * 4;
+                    drawNamePill(p.x + 26, p.y - 54 + floatZ, `💤 Zzz... (${phaseTimeLeft}s)`, '#fde047');
+                } else if (p.lanternCooldown > 0) {
+                    // Bar pengisian ulang lentera 0.7 detik
+                    const ratio = 1 - (p.lanternCooldown / p.lanternMaxCooldown);
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                    ctx.fillRect(p.x - 24, p.y + 28, 48, 6);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(p.x - 23, p.y + 29, 46 * ratio, 4);
+                    ctx.restore();
+                }
+            } else {
+                // PENGUMPET (HIDER)
+                if (p.caught) {
+                    ctx.save();
+                    ctx.globalAlpha = 0.75;
+                    drawAvatarCharacter(ctx, p.x, p.y, 21, p.avatar, p.slot.hex, false, 0, false);
+                    drawNamePill(p.x, p.y - 32, `👀 ${p.name}`, p.slot.hex);
+                    ctx.restore();
+                } else {
+                    // Menyamar sempurna sebagai objek desa!
+                    // Kaki kecil hanya muncul saat bergerak di Fase 1; di Fase 2 diam mematung tanpa kaki!
+                    const showLegs = (phase === 'HIDING' && p.isMoving);
+                    drawVillageProp(ctx, p.x, p.y, p.propIdx, showLegs, p.walkCycle, p.slot.hex);
+
+                    // Label pemain hanya muncul saat Fase 1; hilang total di Fase 2 agar menyatu 100%!
+                    if (phase === 'HIDING') {
+                        drawNamePill(p.x, p.y - 34, `${p.slot.tag}: ${p.name}`, p.slot.hex);
+                    }
+                }
+            }
+        }
+
+        function drawNamePill(x, y, text, borderColor) {
+            ctx.save();
+            ctx.font = 'bold 12px system-ui, sans-serif';
+            const w = ctx.measureText(text).width + 14;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+            ctx.beginPath();
+            ctx.roundRect(x - w / 2, y - 10, w, 18, 9);
+            ctx.fill();
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x, y - 1);
+            ctx.restore();
+        }
+
+        function drawVillageProp(tCtx, x, y, typeIdx, showLegs, walkCycle, shoeColor) {
+            tCtx.save();
+            tCtx.translate(x, y);
+
+            // Bayangan bawah
+            tCtx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+            tCtx.beginPath();
+            tCtx.ellipse(0, 14, 21, 9, 0, 0, Math.PI * 2);
+            tCtx.fill();
+
+            if (showLegs) {
+                const lf = 12 + Math.sin(walkCycle) * 6;
+                const rf = 12 - Math.sin(walkCycle) * 6;
+                const bob = Math.abs(Math.sin(walkCycle)) * -4;
+
+                tCtx.fillStyle = shoeColor || '#ef4444';
+                tCtx.strokeStyle = '#1e293b';
+                tCtx.lineWidth = 2;
+                tCtx.beginPath();
+                tCtx.ellipse(-8, lf, 6, 4.5, 0, 0, Math.PI * 2);
+                tCtx.fill();
+                tCtx.stroke();
+                tCtx.beginPath();
+                tCtx.ellipse(8, rf, 6, 4.5, 0, 0, Math.PI * 2);
+                tCtx.fill();
+                tCtx.stroke();
+
+                tCtx.translate(0, bob);
+            }
+
+            const prop = PROP_TYPES[typeIdx] || PROP_TYPES[0];
+
+            if (prop.id === 'gentong') {
+                tCtx.fillStyle = '#c2410c';
+                tCtx.strokeStyle = '#431407';
+                tCtx.lineWidth = 2.5;
+                tCtx.beginPath();
+                tCtx.ellipse(0, 2, 18, 16, 0, 0, Math.PI * 2);
+                tCtx.fill();
+                tCtx.stroke();
+
+                tCtx.fillStyle = '#9a3412';
+                tCtx.beginPath();
+                tCtx.ellipse(0, -13, 11, 5, 0, 0, Math.PI * 2);
+                tCtx.fill();
+                tCtx.stroke();
+
+                tCtx.fillStyle = '#38bdf8';
+                tCtx.beginPath();
+                tCtx.ellipse(0, -13, 7, 2.5, 0, 0, Math.PI * 2);
+                tCtx.fill();
+            } else if (prop.id === 'semak') {
+                tCtx.fillStyle = '#15803d';
+                tCtx.strokeStyle = '#052e16';
+                tCtx.lineWidth = 2.5;
+                [{ px: -10, py: 2, r: 13 }, { px: 10, py: 2, r: 13 }, { px: 0, py: -7, r: 15 }].forEach(p => {
+                    tCtx.beginPath();
+                    tCtx.arc(p.px, p.py, p.r, 0, Math.PI * 2);
+                    tCtx.fill();
+                    tCtx.stroke();
+                });
+                [{ fx: -8, fy: -4, c: '#f43f5e' }, { fx: 7, fy: -6, c: '#facc15' }, { fx: 1, fy: 4, c: '#ffffff' }].forEach(fl => {
+                    tCtx.fillStyle = fl.c;
+                    tCtx.beginPath();
+                    tCtx.arc(fl.fx, fl.fy, 4, 0, Math.PI * 2);
+                    tCtx.fill();
+                });
+            } else if (prop.id === 'batu') {
+                tCtx.fillStyle = '#78716c';
+                tCtx.strokeStyle = '#292524';
+                tCtx.lineWidth = 2.5;
+                tCtx.beginPath();
+                tCtx.moveTo(-20, 10);
+                tCtx.quadraticCurveTo(-22, -12, -4, -14);
+                tCtx.quadraticCurveTo(18, -14, 21, 10);
+                tCtx.closePath();
+                tCtx.fill();
+                tCtx.stroke();
+
+                tCtx.fillStyle = '#a8a29e';
+                tCtx.beginPath();
+                tCtx.ellipse(-5, -6, 7, 3.5, -0.2, 0, Math.PI * 2);
+                tCtx.fill();
+            } else if (prop.id === 'keranjang') {
+                tCtx.fillStyle = '#eab308';
+                tCtx.strokeStyle = '#713f12';
+                tCtx.lineWidth = 2.5;
+                tCtx.beginPath();
+                tCtx.moveTo(-16, -10);
+                tCtx.lineTo(16, -10);
+                tCtx.lineTo(12, 13);
+                tCtx.lineTo(-12, 13);
+                tCtx.closePath();
+                tCtx.fill();
+                tCtx.stroke();
+
+                tCtx.strokeStyle = '#a16207';
+                tCtx.lineWidth = 1.8;
+                tCtx.beginPath();
+                tCtx.moveTo(-14, -2); tCtx.lineTo(14, -2);
+                tCtx.moveTo(-13, 5); tCtx.lineTo(13, 5);
+                tCtx.stroke();
+            } else {
+                tCtx.fillStyle = '#fef3c7';
+                tCtx.strokeStyle = '#78350f';
+                tCtx.lineWidth = 2.2;
+                tCtx.fillRect(-6, -2, 12, 15);
+                tCtx.strokeRect(-6, -2, 12, 15);
+
+                tCtx.fillStyle = '#ef4444';
+                tCtx.beginPath();
+                tCtx.arc(0, -2, 19, Math.PI, 0);
+                tCtx.closePath();
+                tCtx.fill();
+                tCtx.stroke();
+
+                tCtx.fillStyle = '#ffffff';
+                tCtx.beginPath();
+                tCtx.arc(-7, -9, 3.5, 0, Math.PI * 2);
+                tCtx.arc(6, -10, 3, 0, Math.PI * 2);
+                tCtx.arc(0, -15, 2.8, 0, Math.PI * 2);
+                tCtx.fill();
+            }
+
+            tCtx.restore();
+        }
+
+        function drawAvatarCharacter(tCtx, x, y, r, av, ringHex, isMoving, walkCycle, isBlindfolded) {
+            tCtx.save();
+            tCtx.translate(x, y);
+
+            // Cincin pijakan berwarna
+            tCtx.beginPath();
+            tCtx.ellipse(0, r * 0.65, r * 0.95, r * 0.45, 0, 0, Math.PI * 2);
+            tCtx.fillStyle = ringHex + '55';
+            tCtx.fill();
+            tCtx.lineWidth = 2.5;
+            tCtx.strokeStyle = ringHex;
+            tCtx.stroke();
+
+            const bounce = isMoving ? Math.abs(Math.sin(walkCycle)) * -4 : 0;
+            tCtx.translate(0, bounce);
+
+            // Baju
+            tCtx.fillStyle = av.outfit;
+            tCtx.strokeStyle = '#1e293b';
+            tCtx.lineWidth = 2.2;
+            tCtx.beginPath();
+            tCtx.arc(0, 4, r * 0.68, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Kepala
+            tCtx.fillStyle = av.skin;
+            tCtx.beginPath();
+            tCtx.arc(0, -r * 0.45, r * 0.62, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+
+            // Aksesori Karakter Nusantara
+            if (av.type === 'boy') {
+                tCtx.fillStyle = av.hat;
+                tCtx.beginPath();
+                tCtx.arc(0, -r * 0.58, r * 0.63, Math.PI, 0);
+                tCtx.fill();
+                tCtx.stroke();
+            } else if (av.type === 'girl') {
+                tCtx.fillStyle = '#1e293b';
+                tCtx.beginPath();
+                tCtx.arc(0, -r * 0.62, r * 0.62, Math.PI, 0);
+                tCtx.fill();
+                tCtx.fillStyle = '#facc15';
+                tCtx.beginPath();
+                tCtx.arc(r * 0.45, -r * 0.85, 5, 0, Math.PI * 2);
+                tCtx.fill();
+            } else if (av.type === 'deer') {
+                tCtx.fillStyle = av.skin;
+                tCtx.beginPath();
+                tCtx.ellipse(-8, -r * 1.15, 4, 9, -0.25, 0, Math.PI * 2);
+                tCtx.ellipse(8, -r * 1.15, 4, 9, 0.25, 0, Math.PI * 2);
+                tCtx.fill();
+                tCtx.stroke();
+            } else if (av.type === 'bird') {
+                tCtx.fillStyle = '#facc15';
+                tCtx.beginPath();
+                tCtx.moveTo(0, -r * 1.05);
+                tCtx.lineTo(-6, -r * 1.45);
+                tCtx.lineTo(4, -r * 1.35);
+                tCtx.closePath();
+                tCtx.fill();
+
+                tCtx.fillStyle = '#0284c7';
+                tCtx.beginPath();
+                tCtx.ellipse(0, -r * 0.45, r * 0.48, 5, 0, 0, Math.PI * 2);
+                tCtx.fill();
+            }
+
+            // Mata atau Penutup Mata (Blindfold) saat Penjaga tidur di Fase 1
+            if (isBlindfolded) {
+                tCtx.fillStyle = '#e11d48';
+                tCtx.strokeStyle = '#1e293b';
+                tCtx.lineWidth = 1.8;
+                tCtx.beginPath();
+                tCtx.roundRect(-r * 0.58, -r * 0.58, r * 1.16, 8, 4);
+                tCtx.fill();
+                tCtx.stroke();
+            } else {
+                tCtx.fillStyle = '#0f172a';
+                tCtx.beginPath();
+                tCtx.arc(-5, -r * 0.45, 2.5, 0, Math.PI * 2);
+                tCtx.arc(5, -r * 0.45, 2.5, 0, Math.PI * 2);
+                tCtx.fill();
+            }
+
+            // Senyum
+            tCtx.beginPath();
+            tCtx.arc(0, -r * 0.32, 4, 0.1 * Math.PI, 0.9 * Math.PI);
+            tCtx.stroke();
+
+            tCtx.restore();
+        }
+
+        function gameLoop(now) {
+            if (!gameRunning) return;
+            const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+            lastFrameTime = now;
+
+            updateSimulation(dt);
+            renderScene();
+
+            rafId = requestAnimationFrame(gameLoop);
+        }
+
+        // --- 9. AKHIR RONDE & LENCANA PENGHARGAAN ---
+        function endRound(outcome) {
+            gameRunning = false;
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            resetAllTouchControls();
+            playWinMelody();
+
+            players.forEach(p => {
+                if (p.role === 'HIDER') {
+                    if (!p.caught) {
+                        p.roundScore += 150;
+                    } else {
+                        p.roundScore += Math.round(p.caughtAtSecond * 2);
+                    }
+                }
+                playerConfigs[p.playerIdx].totalScore += p.roundScore;
+            });
+
+            document.getElementById('resRoundTag').textContent = `Ronde ${roundNumber} Selesai!`;
+            if (outcome === 'SEEKER_WIN') {
+                const seeker = players[selectedSeekerIdx];
+                document.getElementById('resEmoji').textContent = '🔦';
+                document.getElementById('resHeadline').textContent = `${seeker.name} Menemukan Semua Pengumpet!`;
+            } else {
+                document.getElementById('resEmoji').textContent = '🎭';
+                document.getElementById('resHeadline').textContent = 'Tim Pengumpet Berhasil Bersembunyi!';
+            }
+
+            const sorted = [...players].sort((a, b) => playerConfigs[b.playerIdx].totalScore - playerConfigs[a.playerIdx].totalScore);
+            const listEl = document.getElementById('resScoreList');
+            listEl.innerHTML = '';
+
+            sorted.forEach((p, idx) => {
+                const total = playerConfigs[p.playerIdx].totalScore;
+                const badge = p.role === 'SEEKER'
+                    ? (p.caughtCount > 0 ? `🔦 Mata Elang Lentera (${p.caughtCount} Tertangkap)` : '🏮 Penjelajah Halaman Desa')
+                    : (!p.caught ? '🎭 Master Kamuflase Desa' : '🌿 Ahli Menyamar Lucu');
+
+                const row = document.createElement('div');
+                row.className = 'score-row';
+                row.style.borderColor = p.slot.hex;
+                row.innerHTML = `
+                    <div>
+                        <div style="font-weight:900; font-size:15px; color:#fff;">#${idx + 1} ${p.name}</div>
+                        <div style="font-size:12px; color:#fde047; font-weight:700; margin-top:2px;">${badge}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-weight:900; font-size:16px; color:#fde047;">${total} pts</div>
+                        <div style="font-size:11px; color:#6ee7b7; font-weight:700;">+${p.roundScore} ronde ini</div>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('modalResult').classList.remove('hidden');
+        }
+
+        // --- 10. KONTROL KEYBOARD & POINTER MULTI-TOUCH ---
+        function getKeyboardVector(pIdx) {
+            let vx = 0, vy = 0;
+            // Di Fase 2, Penjaga juga bisa menggunakan WASD atau Panah agar nyaman di keyboard
+            if (phase === 'SEEKING' && pIdx === selectedSeekerIdx) {
+                if (keysPressed['KeyW'] || keysPressed['ArrowUp'] || keysPressed['KeyI'] || keysPressed['KeyT']) vy -= 1;
+                if (keysPressed['KeyS'] || keysPressed['ArrowDown'] || keysPressed['KeyK'] || keysPressed['KeyG']) vy += 1;
+                if (keysPressed['KeyA'] || keysPressed['ArrowLeft'] || keysPressed['KeyJ'] || keysPressed['KeyF']) vx -= 1;
+                if (keysPressed['KeyD'] || keysPressed['ArrowRight'] || keysPressed['KeyL'] || keysPressed['KeyH']) vx += 1;
+                return { vx, vy };
+            }
+
+            if (pIdx === 0) {
+                if (keysPressed['KeyW']) vy -= 1;
+                if (keysPressed['KeyS']) vy += 1;
+                if (keysPressed['KeyA']) vx -= 1;
+                if (keysPressed['KeyD']) vx += 1;
+            } else if (pIdx === 1) {
+                if (keysPressed['ArrowUp']) vy -= 1;
+                if (keysPressed['ArrowDown']) vy += 1;
+                if (keysPressed['ArrowLeft']) vx -= 1;
+                if (keysPressed['ArrowRight']) vx += 1;
+            } else if (pIdx === 2) {
+                if (keysPressed['KeyI']) vy -= 1;
+                if (keysPressed['KeyK']) vy += 1;
+                if (keysPressed['KeyJ']) vx -= 1;
+                if (keysPressed['KeyL']) vx += 1;
+            } else if (pIdx === 3) {
+                if (keysPressed['KeyT']) vy -= 1;
+                if (keysPressed['KeyG']) vy += 1;
+                if (keysPressed['KeyF']) vx -= 1;
+                if (keysPressed['KeyH']) vx += 1;
+            }
+            return { vx, vy };
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (gameRunning && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+                e.preventDefault();
+            }
+            if (!keysPressed[e.code]) {
+                keysPressed[e.code] = true;
+                if (!gameRunning) return;
+
+                if (phase === 'SEEKING') {
+                    // Di Fase 2, hanya aksi Penjaga yang aktif
+                    if (['Space', 'Enter', 'KeyO', 'KeyY'].includes(e.code)) {
+                        triggerPlayerAction(selectedSeekerIdx);
+                    }
+                } else if (phase === 'HIDING') {
+                    if (e.code === 'Space') triggerPlayerAction(0);
+                    if (e.code === 'Enter') triggerPlayerAction(1);
+                    if (e.code === 'KeyO') triggerPlayerAction(2);
+                    if (e.code === 'KeyY') triggerPlayerAction(3);
+                }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keysPressed[e.code] = false;
+        });
+
+        // Multi-Touch Joystick Analog berbasis Pointer Events (e.pointerId)
+        document.querySelectorAll('.joy-base').forEach(baseEl => {
+            const pIdx = parseInt(baseEl.getAttribute('data-player'), 10);
+            const stickEl = document.getElementById(`stick${pIdx}`);
+
+            const updateStick = (clientX, clientY) => {
+                const rect = baseEl.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const maxR = Math.max(18, rect.width * 0.36);
+
+                let dx = clientX - cx;
+                let dy = clientY - cy;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxR) {
+                    dx = (dx / dist) * maxR;
+                    dy = (dy / dist) * maxR;
+                }
+
+                stickEl.style.transform = `translate(${dx}px, ${dy}px)`;
+                touchVectors[pIdx].vx = dx / maxR;
+                touchVectors[pIdx].vy = dy / maxR;
+            };
+
+            baseEl.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                try { baseEl.setPointerCapture(e.pointerId); } catch (err) {}
+                activePointers.set(e.pointerId, { pIdx, stickEl, updateStick });
+                updateStick(e.clientX, e.clientY);
+            });
+
+            baseEl.addEventListener('pointermove', (e) => {
+                const entry = activePointers.get(e.pointerId);
+                if (entry) {
+                    e.preventDefault();
+                    entry.updateStick(e.clientX, e.clientY);
+                }
+            });
+
+            const releaseStick = (e) => {
+                const entry = activePointers.get(e.pointerId);
+                if (entry) {
+                    entry.stickEl.style.transform = 'translate(0px, 0px)';
+                    touchVectors[entry.pIdx].vx = 0;
+                    touchVectors[entry.pIdx].vy = 0;
+                    activePointers.delete(e.pointerId);
+                }
+            };
+
+            baseEl.addEventListener('pointerup', releaseStick);
+            baseEl.addEventListener('pointercancel', releaseStick);
+        });
+
+        // Tombol Aksi (UBAH / SOROT!) berbasis Pointer Events
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            const pIdx = parseInt(btn.getAttribute('data-player'), 10);
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                btn.classList.add('pressed');
+                triggerPlayerAction(pIdx);
+                setTimeout(() => btn.classList.remove('pressed'), 120);
+            });
+        });
+
+        // --- 11. MODAL HELPER & INISIALISASI ---
+        function openModal(id) {
+            playClickSound();
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            playClickSound();
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        window.onload = () => {
+            setPlayerCount(2);
+        };
+    </script>
+</body>
+</html>

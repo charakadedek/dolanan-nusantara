@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ular Tangga Ceria: Petualangan Pintar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (ceria & ramah anak) dan Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti untuk perayaan menang -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --font-display: 'Fredoka', cursive, sans-serif;
+            --font-body: 'Nunito', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 50%, #fef9d7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: var(--font-display);
+        }
+
+        /* Tombol 3D Empuk (Bouncy Tactile Buttons) */
+        .btn-3d {
+            transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18), 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18), 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+        .btn-3d:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        /* Animasi Dadu 3D */
+        .dice-scene {
+            width: 76px;
+            height: 76px;
+            perspective: 400px;
+        }
+        .dice-cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dice-face {
+            position: absolute;
+            width: 76px;
+            height: 76px;
+            background: #ffffff;
+            border: 4px solid #fbbf24;
+            border-radius: 16px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 10px;
+            box-shadow: inset 0 0 12px rgba(251, 191, 36, 0.25);
+        }
+        .pip {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #1e293b;
+            align-self: center;
+            justify-self: center;
+        }
+        .pip.red {
+            background-color: #ef4444;
+            width: 15px;
+            height: 15px;
+        }
+
+        /* Posisi sisi kubus dadu */
+        .face-1 { transform: rotateY(0deg) translateZ(38px); }
+        .face-2 { transform: rotateY(90deg) translateZ(38px); }
+        .face-3 { transform: rotateY(180deg) translateZ(38px); }
+        .face-4 { transform: rotateY(-90deg) translateZ(38px); }
+        .face-5 { transform: rotateX(90deg) translateZ(38px); }
+        .face-6 { transform: rotateX(-90deg) translateZ(38px); }
+
+        @keyframes diceShake {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+            25% { transform: rotateX(180deg) rotateY(90deg) rotateZ(45deg) scale(1.15); }
+            50% { transform: rotateX(360deg) rotateY(220deg) rotateZ(-30deg) scale(1.2); }
+            75% { transform: rotateX(540deg) rotateY(310deg) rotateZ(20deg) scale(1.1); }
+            100% { transform: rotateX(720deg) rotateY(360deg) rotateZ(0deg) scale(1); }
+        }
+        .rolling-anim {
+            animation: diceShake 0.65s ease-in-out infinite;
+        }
+
+        /* Pion Pemain di Atas Papan */
+        .player-token {
+            position: absolute;
+            width: 8.5%;
+            height: 8.5%;
+            z-index: 30;
+            transition: left 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        top 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        transform 0.2s ease;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .player-token.climbing {
+            transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                        top 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.4s ease;
+        }
+
+        .player-token.sliding {
+            transition: left 0.9s cubic-bezier(0.55, 0.055, 0.675, 0.19),
+                        top 0.9s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+        }
+
+        @keyframes activePulse {
+            0%, 100% { transform: scale(1.12) translateY(0); }
+            50% { transform: scale(1.25) translateY(-5px); }
+        }
+        .token-active {
+            z-index: 40;
+            animation: activePulse 1.2s ease-in-out infinite;
+        }
+
+        /* Scrollbar halus untuk log kejadian */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* Pop-in animasi modal */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Kotak Papan */
+        .board-cell {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2px 4px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- HEADER BAR -->
+    <header class="w-full max-w-7xl mx-auto px-3 pt-3 pb-2 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 bg-white/85 backdrop-blur-md px-4 py-2 rounded-2xl shadow-sm border-2 border-amber-300">
+            <span class="text-2xl sm:text-3xl">🎲</span>
+            <div>
+                <h1 class="text-lg sm:text-2xl font-bold text-amber-600 leading-tight tracking-wide">
+                    Ular Tangga Pintar
+                </h1>
+                <p class="text-[11px] sm:text-xs font-bold text-slate-500 hidden sm:block">
+                    Naik Tangga dengan Menjawab Kuis Seru!
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Tombol Bantuan / Cara Main -->
+            <button id="btn-help" onclick="toggleModal('help-modal', true)"
+                class="btn-3d bg-sky-400 hover:bg-sky-500 text-white font-display font-bold px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl text-sm sm:text-base flex items-center gap-1.5 border-b-4 border-sky-600">
+                <span>❓</span>
+                <span class="hidden sm:inline">Cara Main</span>
+            </button>
+
+            <!-- Tombol Mute / Unmute Suara -->
+            <button id="btn-sound" onclick="toggleSound()"
+                class="btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-display font-bold px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl text-sm sm:text-base flex items-center gap-1.5 border-b-4 border-amber-600"
+                title="Suara Efek">
+                <span id="sound-icon">🔊</span>
+                <span id="sound-text" class="hidden md:inline">Suara Aktif</span>
+            </button>
+
+            <!-- Tombol Pengaturan / Mulai Ulang -->
+            <button id="btn-restart" onclick="openSetupModal()"
+                class="btn-3d bg-rose-400 hover:bg-rose-500 text-white font-display font-bold px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl text-sm sm:text-base flex items-center gap-1.5 border-b-4 border-rose-600">
+                <span>🔄</span>
+                <span class="hidden sm:inline">Atur Pemain</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN GAME AREA -->
+    <main class="w-full max-w-7xl mx-auto px-2 sm:px-4 pb-6 pt-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- KOLOM KIRI / TENGAH: PAPAN PERMAINAN 10x10 (7 kolom di desktop) -->
+        <div class="lg:col-span-7 xl:col-span-8 flex flex-col items-center justify-center w-full">
+            <div class="relative w-full max-w-[650px] aspect-square bg-white p-2 sm:p-3 rounded-3xl shadow-xl border-4 border-amber-400">
+                <!-- Grid 10x10 Kotak -->
+                <div id="board-grid" class="w-full h-full grid grid-cols-10 grid-rows-10 rounded-2xl overflow-hidden border-2 border-amber-500 relative">
+                    <!-- Kotak 1-100 akan di-generate lewat JS -->
+                </div>
+
+                <!-- Layer SVG untuk Tangga Pelangi & Ular Lucu -->
+                <svg id="board-svg" viewBox="0 0 1000 1000" class="absolute inset-2 sm:inset-3 w-[calc(100%-16px)] sm:w-[calc(100%-24px)] h-[calc(100%-16px)] sm:h-[calc(100%-24px)] pointer-events-none z-20">
+                    <defs>
+                        <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="130%">
+                            <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.28"/>
+                        </filter>
+                    </defs>
+                    <g id="ladders-layer" filter="url(#dropShadow)"></g>
+                    <g id="snakes-layer" filter="url(#dropShadow)"></g>
+                </svg>
+
+                <!-- Layer Pion Karakter Hewan -->
+                <div id="tokens-layer" class="absolute inset-2 sm:inset-3 pointer-events-none z-30">
+                    <!-- Pion pemain akan di-generate lewat JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- KOLOM KANAN: PANEL KONTROL DADU, GILIRAN & LOG (5 kolom di desktop) -->
+        <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-3 w-full max-w-[650px] mx-auto">
+
+            <!-- KARTU GILIRAN & KOCOK DADU -->
+            <div id="turn-card" class="bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-amber-400 transition-colors duration-300">
+                <div class="flex items-center justify-between gap-3">
+                    <!-- Info Pemain Aktif -->
+                    <div class="flex items-center gap-3">
+                        <div id="active-player-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-100 border-4 border-amber-400 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
+                            🦁
+                        </div>
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 mb-1">
+                                Giliran Sekarang
+                            </span>
+                            <h2 id="active-player-name" class="text-xl sm:text-2xl font-bold text-slate-800 leading-tight">
+                                Singa Ceria
+                            </h2>
+                            <p class="text-sm font-bold text-slate-500">
+                                Posisi: Kotak <span id="active-player-pos" class="text-indigo-600 font-extrabold text-base">1</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Dadu 3D -->
+                    <div class="flex flex-col items-center">
+                        <div class="dice-scene" id="dice-scene">
+                            <div class="dice-cube" id="dice-cube">
+                                <!-- Sisi 1 -->
+                                <div class="dice-face face-1">
+                                    <span></span><span></span><span></span>
+                                    <span></span><span class="pip red"></span><span></span>
+                                    <span></span><span></span><span></span>
+                                </div>
+                                <!-- Sisi 2 -->
+                                <div class="dice-face face-2">
+                                    <span class="pip"></span><span></span><span></span>
+                                    <span></span><span></span><span></span>
+                                    <span></span><span></span><span class="pip"></span>
+                                </div>
+                                <!-- Sisi 3 -->
+                                <div class="dice-face face-3">
+                                    <span class="pip"></span><span></span><span></span>
+                                    <span></span><span class="pip"></span><span></span>
+                                    <span></span><span></span><span class="pip"></span>
+                                </div>
+                                <!-- Sisi 4 -->
+                                <div class="dice-face face-4">
+                                    <span class="pip"></span><span></span><span class="pip"></span>
+                                    <span></span><span></span><span></span>
+                                    <span class="pip"></span><span></span><span class="pip"></span>
+                                </div>
+                                <!-- Sisi 5 -->
+                                <div class="dice-face face-5">
+                                    <span class="pip"></span><span></span><span class="pip"></span>
+                                    <span></span><span class="pip red"></span><span></span>
+                                    <span class="pip"></span><span></span><span class="pip"></span>
+                                </div>
+                                <!-- Sisi 6 -->
+                                <div class="dice-face face-6">
+                                    <span class="pip"></span><span></span><span class="pip"></span>
+                                    <span class="pip"></span><span></span><span class="pip"></span>
+                                    <span class="pip"></span><span></span><span class="pip"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pesan Status Interaktif -->
+                <div id="status-banner" class="mt-3.5 bg-indigo-50 border-2 border-indigo-200 rounded-2xl px-3.5 py-2.5 text-center">
+                    <p id="status-text" class="text-sm sm:text-base font-bold text-indigo-900">
+                        Ayo tekan tombol "Kocok Dadu" untuk mulai berjalan!
+                    </p>
+                </div>
+
+                <!-- Tombol Besar Kocok Dadu -->
+                <button id="btn-roll" onclick="handleRollDice()"
+                    class="mt-3.5 w-full btn-3d bg-gradient-to-r from-emerald-400 via-teal-500 to-emerald-500 hover:from-emerald-500 hover:to-teal-600 text-white font-display font-bold text-xl sm:text-2xl py-3.5 sm:py-4 rounded-2xl border-b-4 border-emerald-700 flex items-center justify-center gap-3 tracking-wide">
+                    <span class="text-2xl sm:text-3xl">🎲</span>
+                    <span>KOCOK DADU!</span>
+                </button>
+            </div>
+
+            <!-- DAFTAR SEMUA PEMAIN & SKOR POSISI -->
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-4 shadow-md border-2 border-white">
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-700 mb-2.5 flex items-center gap-2">
+                    <span>🏆</span> Posisi Para Petualang
+                </h3>
+                <div id="players-list" class="grid grid-cols-2 gap-2.5">
+                    <!-- Kartu pemain diisi dinamis -->
+                </div>
+            </div>
+
+            <!-- RIWAYAT KEJADIAN (GAME LOG) -->
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-4 shadow-md border-2 border-white">
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-700 mb-2 flex items-center gap-2">
+                    <span>📜</span> Catatan Petualangan
+                </h3>
+                <div id="game-log" class="h-32 sm:h-36 overflow-y-auto custom-scroll space-y-1.5 pr-1 text-xs sm:text-sm">
+                    <!-- Log diisi dinamis -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: PENGATURAN PEMAIN (2-4 PEMAIN)                               -->
+    <!-- ===================================================================== -->
+    <div id="setup-modal" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl border-4 border-amber-400 animate-pop-in max-h-[92vh] overflow-y-auto">
+            <div class="text-center mb-4">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-100 text-4xl mb-2 border-4 border-amber-300">
+                    🦁🐰
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-amber-600">Selamat Datang!</h2>
+                <p class="text-sm sm:text-base font-semibold text-slate-600 mt-1">
+                    Pilih jumlah pemain dan tulis nama kalian ya!
+                </p>
+            </div>
+
+            <!-- Pilih Jumlah Pemain -->
+            <div class="mb-4">
+                <label class="block text-sm font-extrabold text-slate-700 mb-2 text-center">
+                    Berapa orang yang ikut bermain?
+                </label>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" onclick="setPlayerCount(2)" id="count-btn-2"
+                        class="count-btn py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg border-2 border-slate-200 bg-slate-50 text-slate-600 transition">
+                        2 Pemain
+                    </button>
+                    <button type="button" onclick="setPlayerCount(3)" id="count-btn-3"
+                        class="count-btn py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg border-2 border-slate-200 bg-slate-50 text-slate-600 transition">
+                        3 Pemain
+                    </button>
+                    <button type="button" onclick="setPlayerCount(4)" id="count-btn-4"
+                        class="count-btn py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg border-2 border-amber-500 bg-amber-400 text-slate-900 shadow-sm transition">
+                        4 Pemain
+                    </button>
+                </div>
+            </div>
+
+            <!-- Input Nama Pemain -->
+            <div id="player-inputs-container" class="space-y-2.5 mb-5">
+                <!-- Diisi oleh JS -->
+            </div>
+
+            <button onclick="startNewGame()"
+                class="w-full btn-3d bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-display font-bold text-xl py-3.5 rounded-2xl border-b-4 border-orange-700 flex items-center justify-center gap-2">
+                <span>🚀</span>
+                <span>MULAI BERMAIN!</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: KUIS TANGGA PINTAR (USIA 5-9 TAHUN)                          -->
+    <!-- ===================================================================== -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border-4 border-emerald-400 animate-pop-in relative overflow-hidden">
+            <!-- Header Kuis -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <span id="quiz-category-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    🧮 Berhitung Seru
+                </span>
+                <span id="quiz-ladder-badge" class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
+                    🪜 Tangga: Kotak 4 ➔ 25
+                </span>
+            </div>
+
+            <!-- Info Penjawab -->
+            <div class="flex items-center gap-3 bg-sky-50 p-3 rounded-2xl border-2 border-sky-200 mb-4">
+                <span id="quiz-player-avatar" class="text-4xl">🦁</span>
+                <div>
+                    <p class="text-xs font-bold text-sky-700 uppercase">Tantangan Naik Tangga Untuk:</p>
+                    <h3 id="quiz-player-name" class="text-lg sm:text-xl font-bold text-slate-800">Singa Ceria</h3>
+                </div>
+            </div>
+
+            <!-- Pertanyaan -->
+            <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 mb-4 text-center">
+                <div id="quiz-emoji-hint" class="text-4xl sm:text-5xl mb-2">🍎🍎 + 🍎🍎🍎</div>
+                <p id="quiz-question-text" class="text-lg sm:text-2xl font-extrabold text-slate-800 leading-snug">
+                    Berapakah 2 apel ditambah 3 apel?
+                </p>
+            </div>
+
+            <!-- Pilihan Jawaban (Tombol Besar Ramah Anak) -->
+            <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                <!-- Tombol pilihan diisi oleh JS -->
+            </div>
+
+            <!-- Umpan Balik / Penjelasan Jawaban -->
+            <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-center border-2 mt-3">
+                <p id="quiz-feedback-title" class="font-display font-bold text-xl mb-1"></p>
+                <p id="quiz-feedback-desc" class="text-sm sm:text-base font-bold"></p>
+                <button id="btn-quiz-continue" onclick="closeQuizAndProceed()"
+                    class="mt-3 btn-3d bg-indigo-500 hover:bg-indigo-600 text-white font-display font-bold px-6 py-2.5 rounded-xl border-b-4 border-indigo-700 text-base sm:text-lg">
+                    Lanjutkan! ➡️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: PERAYAAN KEMENANGAN                                          -->
+    <!-- ===================================================================== -->
+    <div id="win-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-400 text-center animate-pop-in">
+            <div class="text-6xl sm:text-7xl mb-2 animate-bounce">🏆</div>
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold text-xs sm:text-sm uppercase tracking-wider mb-2">
+                Juara Petualangan!
+            </span>
+            <div id="winner-avatar" class="w-24 h-24 mx-auto my-2 rounded-3xl bg-amber-100 border-4 border-amber-400 flex items-center justify-center text-6xl shadow-md">
+                🦁
+            </div>
+            <h2 id="winner-name" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">
+                Singa Ceria
+            </h2>
+            <p class="text-base sm:text-lg font-bold text-slate-600 mt-1 mb-6">
+                Hebat sekali! Kamu berhasil mencapai kotak <span class="text-amber-600 font-extrabold">100</span> lebih dulu! 🎉
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="playAgainSamePlayers()"
+                    class="flex-1 btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold py-3.5 px-4 rounded-2xl border-b-4 border-emerald-700 text-lg">
+                    🔄 Main Lagi
+                </button>
+                <button onclick="openSetupModal()"
+                    class="flex-1 btn-3d bg-amber-400 hover:bg-amber-500 text-slate-900 font-display font-bold py-3.5 px-4 rounded-2xl border-b-4 border-amber-600 text-lg">
+                    👥 Ganti Pemain
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: CARA BERMAIN                                                 -->
+    <!-- ===================================================================== -->
+    <div id="help-modal" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm hidden items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-4 border-sky-400 animate-pop-in">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-2xl font-bold text-sky-600 flex items-center gap-2">
+                    <span>📖</span> Cara Bermain
+                </h2>
+                <button onclick="toggleModal('help-modal', false)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+            </div>
+            <ul class="space-y-3 text-sm sm:text-base font-semibold text-slate-700">
+                <li class="flex items-start gap-2.5 bg-amber-50 p-2.5 rounded-xl">
+                    <span class="text-xl">🎲</span>
+                    <span>Tekan tombol <b>Kocok Dadu</b> saat giliranmu untuk melangkahkan pion hewanmu.</span>
+                </li>
+                <li class="flex items-start gap-2.5 bg-emerald-50 p-2.5 rounded-xl">
+                    <span class="text-xl">🪜</span>
+                    <span>Jika berhenti di <b>pangkal tangga</b>, jawab kuis seru! Jika <b>BENAR</b>, kamu naik ke puncak tangga. Jika salah, kamu tetap di tempat.</span>
+                </li>
+                <li class="flex items-start gap-2.5 bg-rose-50 p-2.5 rounded-xl">
+                    <span class="text-xl">🐍</span>
+                    <span>Hati-hati dengan <b>kepala ular</b>! Jika berhenti di sana, kamu akan meluncur turun ke ekornya.</span>
+                </li>
+                <li class="flex items-start gap-2.5 bg-indigo-50 p-2.5 rounded-xl">
+                    <span class="text-xl">🏁</span>
+                    <span>Pemain pertama yang mencapai <b>Kotak 100</b> menjadi pemenangnya!</span>
+                </li>
+            </ul>
+            <button onclick="toggleModal('help-modal', false)"
+                class="mt-5 w-full btn-3d bg-sky-400 hover:bg-sky-500 text-white font-display font-bold py-3 rounded-2xl border-b-4 border-sky-600 text-lg">
+                Aku Mengerti! 👍
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. KONFIGURASI PAPAN, TANGGA, ULAR & KARAKTER PEMAIN
+           ========================================================================= */
+        const PLAYER_PRESETS = [
+            { id: 0, defaultName: "Singa Ceria", emoji: "🦁", color: "#f59e0b", bgLight: "bg-amber-100", border: "border-amber-400", text: "text-amber-800" },
+            { id: 1, defaultName: "Kelinci Pintar", emoji: "🐰", color: "#ec4899", bgLight: "bg-pink-100", border: "border-pink-400", text: "text-pink-800" },
+            { id: 2, defaultName: "Kura-kura Gesit", emoji: "🐢", color: "#10b981", bgLight: "bg-emerald-100", border: "border-emerald-400", text: "text-emerald-800" },
+            { id: 3, defaultName: "Panda Lucu", emoji: "🐼", color: "#6366f1", bgLight: "bg-indigo-100", border: "border-indigo-400", text: "text-indigo-800" }
+        ];
+
+        // 8 Tangga (Pangkal -> Puncak) ditempatkan strategis di seluruh papan
+        const LADDERS = {
+            4: 25,
+            9: 31,
+            19: 38,
+            28: 53,
+            36: 57,
+            51: 72,
+            63: 84,
+            71: 92
+        };
+
+        // 8 Ular (Kepala -> Ekor)
+        const SNAKES = {
+            17: 6,
+            34: 12,
+            47: 26,
+            62: 18,
+            69: 48,
+            87: 54,
+            95: 73,
+            98: 79
+        };
+
+        /* =========================================================================
+           2. BANK SOAL EDUKATIF ANAK USIA 5 - 9 TAHUN (42 SOAL BERVARIASI)
+           ========================================================================= */
+        const QUESTION_BANK = [
+            // --- KATEGORI 1: BERHITUNG DASAR & MATEMATIKA RINGAN ---
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🍎🍎 + 🍎🍎🍎",
+                q: "Ibu membeli 2 apel merah dan 3 apel hijau. Berapa jumlah semua apel Ibu?",
+                options: ["4 apel", "5 apel", "6 apel", "7 apel"],
+                answer: 1,
+                explain: "2 ditambah 3 sama dengan 5 apel!"
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🎈🎈🎈🎈🎈🎈 - 🎈🎈",
+                q: "Budi punya 6 balon, lalu 2 balon meletus. Berapa sisa balon Budi sekarang?",
+                options: ["3 balon", "4 balon", "5 balon", "8 balon"],
+                answer: 1,
+                explain: "6 dikurangi 2 sama dengan 4 balon."
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🐱🐱 + 🐱🐱 + 🐱🐱",
+                q: "Ada 3 keranjang, setiap keranjang berisi 2 anak kucing. Berapa jumlah semua anak kucing?",
+                options: ["5 kucing", "6 kucing", "7 kucing", "8 kucing"],
+                answer: 1,
+                explain: "2 + 2 + 2 = 6 anak kucing!"
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🔢 10, 20, 30, ...",
+                q: "Lanjutkan urutan bilangan loncat sepuluh ini: 10, 20, 30, ... angka berapa selanjutnya?",
+                options: ["31", "35", "40", "50"],
+                answer: 2,
+                explain: "Setelah 30 ditambah 10 menjadi 40!"
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🍪🍪🍪🍪🍪 + 🍪🍪🍪🍪",
+                q: "Siti makan 5 biskuit pagi ini dan 4 biskuit sore ini. Berapa semua biskuit yang dimakan Siti?",
+                options: ["8 biskuit", "9 biskuit", "10 biskuit", "7 biskuit"],
+                answer: 1,
+                explain: "5 + 4 = 9 biskuit."
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🕒 Jam Dinding",
+                q: "Jika jarum pendek menunjuk angka 3 dan jarum panjang di angka 12, pukul berapakah itu?",
+                options: ["Pukul 12.00", "Pukul 03.00", "Pukul 06.00", "Pukul 09.00"],
+                answer: 1,
+                explain: "Jarum pendek di angka 3 dan jarum panjang di 12 artinya pukul 03.00 (jam 3 tepat)."
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🔺 Segitiga",
+                q: "Berapakah jumlah sisi pada bangun datar segitiga?",
+                options: ["2 sisi", "3 sisi", "4 sisi", "5 sisi"],
+                answer: 1,
+                explain: "Segitiga memiliki 3 sisi dan 3 sudut."
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🖐️ + 🖐️",
+                q: "Berapa jumlah seluruh jari tangan kanan dan tangan kiri kita?",
+                options: ["5 jari", "8 jari", "10 jari", "20 jari"],
+                answer: 2,
+                explain: "5 jari kanan + 5 jari kiri = 10 jari!"
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🍬 12 - 5 = ?",
+                q: "Kakak punya 12 permen dan memberikan 5 permen kepada adik. Berapa sisa permen kakak?",
+                options: ["6 permen", "7 permen", "8 permen", "17 permen"],
+                answer: 1,
+                explain: "12 dikurangi 5 adalah 7 permen."
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🚗 + 🚲",
+                q: "Sebuah mobil punya 4 roda dan sebuah sepeda punya 2 roda. Berapa jumlah semua rodanya?",
+                options: ["4 roda", "5 roda", "6 roda", "8 roda"],
+                answer: 2,
+                explain: "4 roda mobil + 2 roda sepeda = 6 roda!"
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "📅 Kalender",
+                q: "Dalam satu minggu, ada berapa hari semuanya?",
+                options: ["5 hari", "6 hari", "7 hari", "10 hari"],
+                answer: 2,
+                explain: "Ada 7 hari: Senin, Selasa, Rabu, Kamis, Jumat, Sabtu, Minggu."
+            },
+            {
+                cat: "🧮 Berhitung Seru",
+                emoji: "🔟 Puluhan & Satuan",
+                q: "Angka berapakah yang merupakan gabungan dari 1 puluhan dan 8 satuan?",
+                options: ["81", "18", "108", "9"],
+                answer: 1,
+                explain: "1 puluhan (10) + 8 satuan (8) = 18."
+            },
+
+            // --- KATEGORI 2: PENGETAHUAN HEWAN & ALAM ---
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🐝🍯",
+                q: "Hewan kecil bersayap manakah yang menghasilkan madu manis?",
+                options: ["Kupu-kupu", "Lebah", "Capung", "Nyamuk"],
+                answer: 1,
+                explain: "Lebah mengumpulkan nektar bunga dan menghasilkan madu!"
+            },
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🦒🌿",
+                q: "Hewan darat manakah yang memiliki leher paling panjang untuk makan daun di pohon tinggi?",
+                options: ["Gajah", "Zebra", "Jerapah", "Kuda Nil"],
+                answer: 2,
+                explain: "Jerapah memiliki leher yang sangat panjang."
+            },
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🐛 ➔ 🦋",
+                q: "Sebelum berubah menjadi kupu-kupu yang indah, hewan ini berwujud apa?",
+                options: ["Katak", "Ulat & Kepompong", "Cacing", "Ikan"],
+                answer: 1,
+                explain: "Kupu-kupu berasal dari telur, menetas jadi ulat, menjadi kepompong, lalu kupu-kupu!"
+            },
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🌞🌍",
+                q: "Benda langit manakah yang terbit di pagi hari dan menyinari bumi agar hangat?",
+                options: ["Bulan", "Matahari", "Bintang", "Pelangi"],
+                answer: 1,
+                explain: "Matahari terbit di sebelah timur setiap pagi."
+            },
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🌈🌧️",
+                q: "Pelangi biasanya muncul di langit setelah turun...",
+                options: ["Salju", "Hujan", "Angin topan", "Malam"],
+                answer: 1,
+                explain: "Pelangi muncul saat sinar matahari mengenai titik-titik air setelah hujan."
+            },
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🐟💧",
+                q: "Ikan bernapas di dalam air menggunakan bagian tubuh yang disebut...",
+                options: ["Paru-paru", "Insang", "Sirip", "Sisik"],
+                answer: 1,
+                explain: "Ikan bernapas menggunakan insang yang ada di sisi kepalanya."
+            },
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🐄🥛",
+                q: "Hewan ternak manakah yang menghasilkan susu segar yang sering kita minum?",
+                options: ["Ayam", "Sapi", "Bebek", "Kelinci"],
+                answer: 1,
+                explain: "Sapi perah menghasilkan susu yang bergizi tinggi."
+            },
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🌱☀️",
+                q: "Selain air dan tanah yang subur, tumbuhan membutuhkan apa untuk tumbuh sehat?",
+                options: ["Sinar matahari", "Es batu", "Kegelapan", "Asap"],
+                answer: 0,
+                explain: "Tumbuhan butuh sinar matahari untuk membuat makanannya sendiri."
+            },
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🦘🇦🇺",
+                q: "Hewan manakah yang membawa anaknya di dalam kantong di perutnya?",
+                options: ["Panda", "Kanguru", "Harimau", "Rusa"],
+                answer: 1,
+                explain: "Kanguru memiliki kantong di perut untuk menggendong bayinya."
+            },
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🐸💦",
+                q: "Hewan yang bisa hidup di air dan di darat serta suka melompat adalah...",
+                options: ["Katak", "Burung Elang", "Hiu", "Kucing"],
+                answer: 0,
+                explain: "Katak adalah hewan amfibi yang bisa hidup di air dan di darat."
+            },
+            {
+                cat: "🐾 Dunia Hewan & Alam",
+                emoji: "🐘👂",
+                q: "Bagian tubuh gajah yang panjang dan digunakan untuk mengambil makanan atau menyemprot air disebut...",
+                options: ["Tanduk", "Belalai", "Ekor", "Sayap"],
+                answer: 1,
+                explain: "Belalai gajah sangat kuat dan lentur seperti tangan."
+            },
+
+            // --- KATEGORI 3: BAHASA INDONESIA, ANTONIM & TEBAK BENDA ---
+            {
+                cat: "📚 Bahasa & Kata",
+                emoji: "🐘 ↔️ 🐜",
+                q: "Gajah bertubuh BESAR, sedangkan semut bertubuh...",
+                options: ["Tinggi", "Kecil", "Panjang", "Berat"],
+                answer: 1,
+                explain: "Lawan kata dari 'besar' adalah 'kecil'."
+            },
+            {
+                cat: "📚 Bahasa & Kata",
+                emoji: "🔥 ↔️ 🧊",
+                q: "Api terasa PANAS, sedangkan es batu terasa...",
+                options: ["Hangat", "Dingin", "Pedas", "Manis"],
+                answer: 1,
+                explain: "Lawan kata dari 'panas' adalah 'dingin'."
+            },
+            {
+                cat: "📚 Bahasa & Kata",
+                emoji: "☀️ ↔️ 🌙",
+                q: "Pada siang hari langit tampak TERANG, sedangkan pada malam hari langit tampak...",
+                options: ["Cerah", "Gelap", "Basah", "Ramai"],
+                answer: 1,
+                explain: "Lawan kata dari 'terang' adalah 'gelap'."
+            },
+            {
+                cat: "📚 Bahasa & Kata",
+                emoji: "🔤 Huruf Vokal",
+                q: "Manakah yang termasuk huruf vokal (huruf hidup) dalam abjad?",
+                options: ["B, C, D", "A, I, U, E, O", "K, L, M", "P, Q, R"],
+                answer: 1,
+                explain: "Huruf vokal terdiri dari 5 huruf: A, I, U, E, O."
+            },
+            {
+                cat: "📚 Bahasa & Kata",
+                emoji: "🤝 Sopan Santun",
+                q: "Jika kita tidak sengaja menjatuhkan mainan teman, kata ajaib apa yang harus kita ucapkan?",
+                options: ["Terima kasih", "Maaf ya", "Permisi", "Selamat pagi"],
+                answer: 1,
+                explain: "Mengucapkan 'Maaf' saat berbuat salah adalah sikap terpuji."
+            },
+            {
+                cat: "📚 Bahasa & Kata",
+                emoji: "🎁😊",
+                q: "Saat diberi hadiah atau dibantu oleh orang lain, kita harus mengucapkan...",
+                options: ["Tolong", "Terima kasih", "Sampai jumpa", "Hati-hati"],
+                answer: 1,
+                explain: "Ucapkan 'Terima kasih' ketika menerima kebaikan dari orang lain."
+            },
+            {
+                cat: "📚 Bahasa & Kata",
+                emoji: "✏️📖",
+                q: "Aku dipakai untuk menulis di buku, jika salah tulisanku bisa dihapus. Siapakah aku?",
+                options: ["Penggaris", "Pensil", "Gunting", "Lem"],
+                answer: 1,
+                explain: "Tulisan pensil bisa dihapus menggunakan karet penghapus."
+            },
+            {
+                cat: "📚 Bahasa & Kata",
+                emoji: "☂️🌧️",
+                q: "Aku dibuka saat hujan turun agar kepalamu tidak basah. Siapakah aku?",
+                options: ["Topi", "Payung", "Sepatu", "Selimut"],
+                answer: 1,
+                explain: "Payung melindungi kita dari air hujan dan terik matahari."
+            },
+            {
+                cat: "📚 Bahasa & Kata",
+                emoji: "🦷🪥",
+                q: "Benda apakah yang digunakan bersama pasta gigi untuk membersihkan gigi?",
+                options: ["Sisir", "Sikat gigi", "Handuk", "Sabun"],
+                answer: 1,
+                explain: "Sikat gigi menjaga gigi kita tetap bersih dan sehat!"
+            },
+            {
+                cat: "📚 Bahasa & Kata",
+                emoji: "🍉🍈",
+                q: "Aku buah berkulit hijau bergaris, dagingku merah berair, dan bijiku hitam kecil. Buah apakah aku?",
+                options: ["Pisang", "Semangka", "Jeruk", "Salak"],
+                answer: 1,
+                explain: "Semangka sangat segar dimakan saat cuaca panas!"
+            },
+
+            // --- KATEGORI 4: LOGIKA, WARNA & KEBIASAAN BAIK ---
+            {
+                cat: "🧠 Logika & Warna",
+                emoji: "🚦 Lampu Lalu Lintas",
+                q: "Saat lampu lalu lintas menyala MERAH, kendaraan harus...",
+                options: ["Jalan terus", "Berhenti", "Ngebut", "Belok kiri"],
+                answer: 1,
+                explain: "Merah artinya berhenti, kuning hati-hati, hijau jalan!"
+            },
+            {
+                cat: "🧠 Logika & Warna",
+                emoji: "🎨 🔴 + 🟡 = ?",
+                q: "Jika cat warna MERAH dicampur dengan warna KUNING, akan menjadi warna apa?",
+                options: ["Hijau", "Oranye (Jingga)", "Ungu", "Hitam"],
+                answer: 1,
+                explain: "Merah + Kuning menghasilkan warna Oranye!"
+            },
+            {
+                cat: "🧠 Logika & Warna",
+                emoji: "🎨 🔵 + 🟡 = ?",
+                q: "Jika cat warna BIRU dicampur dengan warna KUNING, akan menjadi warna apa?",
+                options: ["Merah muda", "Hijau", "Cokelat", "Abu-abu"],
+                answer: 1,
+                explain: "Biru + Kuning menghasilkan warna Hijau seperti daun!"
+            },
+            {
+                cat: "🧠 Logika & Warna",
+                emoji: "🗑️♻️",
+                q: "Di manakah tempat yang benar untuk membuang bungkus makanan atau sampah?",
+                options: ["Di selokan", "Di tempat sampah", "Di bawah meja", "Di jalan raya"],
+                answer: 1,
+                explain: "Membuang sampah di tempat sampah menjaga lingkungan tetap bersih dan bebas banjir."
+            },
+            {
+                cat: "🧠 Logika & Warna",
+                emoji: "✈️🚂🚢",
+                q: "Kendaraan manakah yang terbang tinggi di udara?",
+                options: ["Kapal laut", "Pesawat terbang", "Kereta api", "Bus kota"],
+                answer: 1,
+                explain: "Pesawat terbang melaju di udara menggunakan sayap dan mesin jet."
+            },
+            {
+                cat: "🧠 Logika & Warna",
+                emoji: "🍎🍌🥕🏀",
+                q: "Dari benda-benda ini: Apel, Pisang, Wortel, dan Bola Basket. Manakah yang BUKAN makanan?",
+                options: ["Apel", "Pisang", "Wortel", "Bola Basket"],
+                answer: 3,
+                explain: "Bola basket adalah alat olahraga, bukan makanan!"
+            },
+            {
+                cat: "🧠 Logika & Warna",
+                emoji: "🧼👐",
+                q: "Kapan waktu yang paling penting untuk mencuci tangan dengan sabun?",
+                options: ["Sebelum makan", "Saat sedang tidur", "Saat menonton TV", "Saat memakai sepatu"],
+                answer: 0,
+                explain: "Mencuci tangan sebelum makan mengusir kuman agar perut tidak sakit."
+            },
+            {
+                cat: "🧠 Logika & Warna",
+                emoji: "🇮🇩 Bendera Kita",
+                q: "Apa warna bendera negara kita, Indonesia?",
+                options: ["Putih Biru", "Merah Putih", "Merah Kuning", "Hijau Putih"],
+                answer: 1,
+                explain: "Bendera Indonesia adalah Sang Saka Merah Putih!"
+            },
+            {
+                cat: "🧠 Logika & Warna",
+                emoji: "❄️☃️",
+                q: "Manakah benda yang akan mencair jika diletakkan di bawah sinar matahari?",
+                options: ["Batu", "Es krim", "Sendok besi", "Buku"],
+                answer: 1,
+                explain: "Es krim terbuat dari bahan beku sehingga cepat mencair saat terkena panas."
+            }
+        ];
+
+        /* =========================================================================
+           3. STATE PERMAINAN
+           ========================================================================= */
+        let gameState = {
+            playerCount: 4,
+            players: [],
+            currentPlayerIdx: 0,
+            isRolling: false,
+            isMoving: false,
+            gameOver: false,
+            soundEnabled: true,
+            usedQuestionIndices: [],
+            pendingLadder: null, // { from, to, questionObj }
+            lastQuizCorrect: false
+        };
+
+        /* =========================================================================
+           4. WEB AUDIO API (EFEK SUARA CERIA TANPA FILE EKSTERNAL)
+           ========================================================================= */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.15, delay = 0, gainVal = 0.18) {
+            if (!gameState.soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(gainVal, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        const SFX = {
+            roll: () => {
+                for (let i = 0; i < 6; i++) {
+                    playTone(220 + Math.random() * 280, 'triangle', 0.07, i * 0.09, 0.14);
+                }
+            },
+            step: () => {
+                playTone(520, 'sine', 0.09, 0, 0.16);
+                playTone(680, 'sine', 0.08, 0.04, 0.12);
+            },
+            quizOpen: () => {
+                playTone(523.25, 'triangle', 0.15, 0, 0.18);     // C5
+                playTone(659.25, 'triangle', 0.15, 0.1, 0.18);   // E5
+                playTone(783.99, 'triangle', 0.25, 0.2, 0.2);    // G5
+            },
+            correct: () => {
+                playTone(523.25, 'sine', 0.12, 0, 0.2);
+                playTone(659.25, 'sine', 0.12, 0.1, 0.2);
+                playTone(783.99, 'sine', 0.12, 0.2, 0.2);
+                playTone(1046.50, 'triangle', 0.35, 0.3, 0.25);
+            },
+            wrong: () => {
+                playTone(330, 'sawtooth', 0.2, 0, 0.14);
+                playTone(260, 'sawtooth', 0.35, 0.18, 0.14);
+            },
+            climb: () => {
+                const notes = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99];
+                notes.forEach((n, idx) => playTone(n, 'triangle', 0.14, idx * 0.08, 0.18));
+            },
+            snake: () => {
+                if (!gameState.soundEnabled) return;
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(140, now + 0.75);
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.75);
+            },
+            win: () => {
+                const fanfare = [523.25, 523.25, 523.25, 659.25, 783.99, 659.25, 1046.50];
+                const times =   [0,      0.13,   0.26,   0.4,    0.55,   0.72,   0.9];
+                fanfare.forEach((f, i) => playTone(f, 'triangle', 0.28, times[i], 0.22));
+            }
+        };
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+            if (gameState.soundEnabled) {
+                icon.textContent = '🔊';
+                text.textContent = 'Suara Aktif';
+                SFX.step();
+            } else {
+                icon.textContent = '🔇';
+                text.textContent = 'Suara Mati';
+            }
+        }
+
+        /* =========================================================================
+           5. PEMBANGUN PAPAN 10x10 ZIG-ZAG & GAMBAR TANGGA / ULAR SVG
+           ========================================================================= */
+        // Mengubah nomor kotak (1-100) ke koordinat baris (0=atas..9=bawah) & kolom (0=kiri..9=kanan)
+        function getCellGridCoords(num) {
+            const zeroIdx = num - 1;
+            const rowFromBottom = Math.floor(zeroIdx / 10);
+            const colInRow = zeroIdx % 10;
+            const row = 9 - rowFromBottom;
+            // Baris genap dari bawah (0, 2, 4...) berjalan kiri -> kanan; ganjil kanan -> kiri
+            const col = (rowFromBottom % 2 === 0) ? colInRow : (9 - colInRow);
+            return { row, col };
+        }
+
+        // Mengambil titik tengah (0..1000) untuk menggambar SVG Tangga & Ular
+        function getCellSvgCenter(num) {
+            const { row, col } = getCellGridCoords(num);
+            return {
+                x: col * 100 + 50,
+                y: row * 100 + 50
+            };
+        }
+
+        function buildBoard() {
+            const grid = document.getElementById('board-grid');
+            grid.innerHTML = '';
+
+            // Palet warna pastel ceria untuk kotak papan
+            const cellColors = [
+                'bg-amber-100',
+                'bg-sky-100',
+                'bg-emerald-100',
+                'bg-rose-100',
+                'bg-violet-100'
+            ];
+
+            for (let r = 0; r < 10; r++) {
+                const rowFromBottom = 9 - r;
+                for (let c = 0; c < 10; c++) {
+                    const colInRow = (rowFromBottom % 2 === 0) ? c : (9 - c);
+                    const cellNum = rowFromBottom * 10 + colInRow + 1;
+
+                    const cell = document.createElement('div');
+                    const colorClass = cellColors[(r + c) % cellColors.length];
+                    cell.className = `board-cell ${colorClass}`;
+                    cell.id = `cell-${cellNum}`;
+
+                    // Penanda khusus Start (1), Finish (100), Pangkal Tangga, Kepala Ular
+                    let badge = '';
+                    if (cellNum === 1) {
+                        cell.classList.add('!bg-emerald-300');
+                        badge = '<span class="text-[9px] sm:text-xs font-extrabold text-emerald-900 bg-white/80 px-1 rounded">MULAI</span>';
+                    } else if (cellNum === 100) {
+                        cell.classList.add('!bg-amber-300');
+                        badge = '<span class="text-xs sm:text-base">👑</span>';
+                    } else if (LADDERS[cellNum]) {
+                        badge = '<span class="text-[10px] sm:text-xs" title="Tangga Kuis">❓</span>';
+                    } else if (SNAKES[cellNum]) {
+                        badge = '<span class="text-[10px] sm:text-xs" title="Kepala Ular">🐍</span>';
+                    }
+
+                    cell.innerHTML = `
+                        <div class="flex items-center justify-between leading-none">
+                            <span class="text-[10px] sm:text-xs md:text-sm font-extrabold text-slate-700/90">${cellNum}</span>
+                            ${badge}
+                        </div>
+                    `;
+                    grid.appendChild(cell);
+                }
+            }
+
+            drawLaddersAndSnakes();
+        }
+
+        function drawLaddersAndSnakes() {
+            const laddersLayer = document.getElementById('ladders-layer');
+            const snakesLayer = document.getElementById('snakes-layer');
+            laddersLayer.innerHTML = '';
+            snakesLayer.innerHTML = '';
+
+            // 1. GAMBAR TANGGA KAYU / PELANGI
+            const rungColors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'];
+            Object.entries(LADDERS).forEach(([startStr, end], idx) => {
+                const start = parseInt(startStr);
+                const p1 = getCellSvgCenter(start);
+                const p2 = getCellSvgCenter(end);
+
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                const len = Math.hypot(dx, dy);
+                const angle = Math.atan2(dy, dx);
+
+                // Vektor tegak lurus untuk lebar tangga
+                const nx = -Math.sin(angle) * 16;
+                const ny = Math.cos(angle) * 16;
+
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+                // Anak tangga warna-warni
+                const steps = Math.max(4, Math.floor(len / 36));
+                for (let i = 1; i < steps; i++) {
+                    const t = i / steps;
+                    const rx = p1.x + dx * t;
+                    const ry = p1.y + dy * t;
+
+                    const rung = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    rung.setAttribute('x1', rx - nx);
+                    rung.setAttribute('y1', ry - ny);
+                    rung.setAttribute('x2', rx + nx);
+                    rung.setAttribute('y2', ry + ny);
+                    rung.setAttribute('stroke', rungColors[(i + idx) % rungColors.length]);
+                    rung.setAttribute('stroke-width', '8');
+                    rung.setAttribute('stroke-linecap', 'round');
+                    g.appendChild(rung);
+                }
+
+                // Dua tiang utama tangga (kayu cokelat keemasan)
+                [-1, 1].forEach(side => {
+                    const rail = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    rail.setAttribute('x1', p1.x + nx * side);
+                    rail.setAttribute('y1', p1.y + ny * side);
+                    rail.setAttribute('x2', p2.x + nx * side);
+                    rail.setAttribute('y2', p2.y + ny * side);
+                    rail.setAttribute('stroke', '#b45309');
+                    rail.setAttribute('stroke-width', '8');
+                    rail.setAttribute('stroke-linecap', 'round');
+                    g.appendChild(rail);
+
+                    const railHighlight = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    railHighlight.setAttribute('x1', p1.x + nx * side);
+                    railHighlight.setAttribute('y1', p1.y + ny * side);
+                    railHighlight.setAttribute('x2', p2.x + nx * side);
+                    railHighlight.setAttribute('y2', p2.y + ny * side);
+                    railHighlight.setAttribute('stroke', '#fbbf24');
+                    railHighlight.setAttribute('stroke-width', '3');
+                    railHighlight.setAttribute('stroke-linecap', 'round');
+                    g.appendChild(railHighlight);
+                });
+
+                laddersLayer.appendChild(g);
+            });
+
+            // 2. GAMBAR ULAR LUCU BERKELOK-KELOK
+            const snakeThemes = [
+                { body: '#ef4444', stripe: '#fecaca' },
+                { body: '#8b5cf6', stripe: '#ddd6fe' },
+                { body: '#10b981', stripe: '#a7f3d0' },
+                { body: '#f97316', stripe: '#fed7aa' },
+                { body: '#ec4899', stripe: '#fbcfe8' }
+            ];
+
+            Object.entries(SNAKES).forEach(([headStr, tail], idx) => {
+                const head = parseInt(headStr);
+                const pHead = getCellSvgCenter(head);
+                const pTail = getCellSvgCenter(tail);
+                const theme = snakeThemes[idx % snakeThemes.length];
+
+                const dx = pTail.x - pHead.x;
+                const dy = pTail.y - pHead.y;
+                const nx = -dy * 0.25;
+                const ny = dx * 0.25;
+
+                // Titik kontrol kurva S (berkelok)
+                const c1x = pHead.x + dx * 0.33 + nx;
+                const c1y = pHead.y + dy * 0.33 + ny;
+                const c2x = pHead.x + dx * 0.66 - nx;
+                const c2y = pHead.y + dy * 0.66 - ny;
+
+                const pathD = `M ${pHead.x} ${pHead.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${pTail.x} ${pTail.y}`;
+
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+                // Badan ular luar
+                const bodyPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                bodyPath.setAttribute('d', pathD);
+                bodyPath.setAttribute('fill', 'none');
+                bodyPath.setAttribute('stroke', theme.body);
+                bodyPath.setAttribute('stroke-width', '20');
+                bodyPath.setAttribute('stroke-linecap', 'round');
+                g.appendChild(bodyPath);
+
+                // Corak garis putus-putus di punggung ular
+                const stripePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                stripePath.setAttribute('d', pathD);
+                stripePath.setAttribute('fill', 'none');
+                stripePath.setAttribute('stroke', theme.stripe);
+                stripePath.setAttribute('stroke-width', '8');
+                stripePath.setAttribute('stroke-dasharray', '10 14');
+                stripePath.setAttribute('stroke-linecap', 'round');
+                g.appendChild(stripePath);
+
+                // Kepala Ular Lucu
+                const headCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                headCircle.setAttribute('cx', pHead.x);
+                headCircle.setAttribute('cy', pHead.y);
+                headCircle.setAttribute('r', '18');
+                headCircle.setAttribute('fill', theme.body);
+                g.appendChild(headCircle);
+
+                // Mata Besar Lucu
+                [-7, 7].forEach(eyeOffset => {
+                    const eyeWhite = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    eyeWhite.setAttribute('cx', pHead.x + eyeOffset);
+                    eyeWhite.setAttribute('cy', pHead.y - 4);
+                    eyeWhite.setAttribute('r', '5.5');
+                    eyeWhite.setAttribute('fill', '#ffffff');
+                    g.appendChild(eyeWhite);
+
+                    const pupil = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    pupil.setAttribute('cx', pHead.x + eyeOffset);
+                    pupil.setAttribute('cy', pHead.y - 4);
+                    pupil.setAttribute('r', '2.6');
+                    pupil.setAttribute('fill', '#0f172a');
+                    g.appendChild(pupil);
+                });
+
+                // Lidah bercabang kecil
+                const tongue = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                tongue.setAttribute('d', `M ${pHead.x} ${pHead.y + 16} L ${pHead.x} ${pHead.y + 25} M ${pHead.x} ${pHead.y + 23} L ${pHead.x - 4} ${pHead.y + 28} M ${pHead.x} ${pHead.y + 23} L ${pHead.x + 4} ${pHead.y + 28}`);
+                tongue.setAttribute('stroke', '#f43f5e');
+                tongue.setAttribute('stroke-width', '2.5');
+                tongue.setAttribute('stroke-linecap', 'round');
+                g.appendChild(tongue);
+
+                snakesLayer.appendChild(g);
+            });
+        }
+
+        /* =========================================================================
+           6. PENGATURAN PEMAIN & INISIALISASI GAME
+           ========================================================================= */
+        function setPlayerCount(count) {
+            gameState.playerCount = count;
+            document.querySelectorAll('.count-btn').forEach(btn => {
+                btn.className = 'count-btn py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg border-2 border-slate-200 bg-slate-50 text-slate-600 transition';
+            });
+            const activeBtn = document.getElementById(`count-btn-${count}`);
+            if (activeBtn) {
+                activeBtn.className = 'count-btn py-2.5 rounded-2xl font-display font-bold text-base sm:text-lg border-2 border-amber-500 bg-amber-400 text-slate-900 shadow-sm transition';
+            }
+            renderPlayerInputs();
+        }
+
+        function renderPlayerInputs() {
+            const container = document.getElementById('player-inputs-container');
+            container.innerHTML = '';
+            for (let i = 0; i < gameState.playerCount; i++) {
+                const preset = PLAYER_PRESETS[i];
+                const existingName = gameState.players[i]?.name || preset.defaultName;
+                const row = document.createElement('div');
+                row.className = `flex items-center gap-3 p-2.5 rounded-2xl border-2 ${preset.border} ${preset.bgLight}`;
+                row.innerHTML = `
+                    <span class="text-3xl sm:text-4xl select-none">${preset.emoji}</span>
+                    <div class="flex-1">
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider ${preset.text}">
+                            Pemain ${i + 1}
+                        </label>
+                        <input type="text" id="player-name-input-${i}" value="${existingName}" maxlength="16"
+                            placeholder="${preset.defaultName}"
+                            class="w-full bg-white/90 px-3 py-1.5 rounded-xl font-bold text-slate-800 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm sm:text-base">
+                    </div>
+                `;
+                container.appendChild(row);
+            }
+        }
+
+        function openSetupModal() {
+            toggleModal('win-modal', false);
+            toggleModal('quiz-modal', false);
+            setPlayerCount(gameState.playerCount || 4);
+            toggleModal('setup-modal', true);
+        }
+
+        function startNewGame() {
+            initAudio();
+            const newPlayers = [];
+            for (let i = 0; i < gameState.playerCount; i++) {
+                const preset = PLAYER_PRESETS[i];
+                const inputEl = document.getElementById(`player-name-input-${i}`);
+                const rawName = inputEl ? inputEl.value.trim() : '';
+                newPlayers.push({
+                    ...preset,
+                    name: rawName || preset.defaultName,
+                    pos: 1
+                });
+            }
+
+            gameState.players = newPlayers;
+            gameState.currentPlayerIdx = 0;
+            gameState.isRolling = false;
+            gameState.isMoving = false;
+            gameState.gameOver = false;
+            gameState.pendingLadder = null;
+
+            toggleModal('setup-modal', false);
+            toggleModal('win-modal', false);
+
+            renderTokens();
+            updateUI();
+
+            const logContainer = document.getElementById('game-log');
+            logContainer.innerHTML = '';
+            addLog(`🎉 Petualangan dimulai dengan ${newPlayers.length} pemain!`, 'bg-amber-50 text-amber-900 border-amber-200');
+            setStatus(`Giliran ${newPlayers[0].emoji} ${newPlayers[0].name}! Tekan Kocok Dadu.`);
+            SFX.quizOpen();
+        }
+
+        function playAgainSamePlayers() {
+            gameState.players.forEach(p => p.pos = 1);
+            gameState.currentPlayerIdx = 0;
+            gameState.isRolling = false;
+            gameState.isMoving = false;
+            gameState.gameOver = false;
+            gameState.pendingLadder = null;
+
+            toggleModal('win-modal', false);
+            renderTokens();
+            updateUI();
+
+            const logContainer = document.getElementById('game-log');
+            logContainer.innerHTML = '';
+            addLog(`🔄 Permainan baru dimulai! Semua kembali ke kotak 1.`, 'bg-emerald-50 text-emerald-900 border-emerald-200');
+            setStatus(`Giliran ${gameState.players[0].emoji} ${gameState.players[0].name}! Tekan Kocok Dadu.`);
+            SFX.quizOpen();
+        }
+
+        /* =========================================================================
+           7. RENDER PION HEWAN & POSISI DI PAPAN
+           ========================================================================= */
+        function renderTokens() {
+            const layer = document.getElementById('tokens-layer');
+            layer.innerHTML = '';
+
+            gameState.players.forEach((player, idx) => {
+                const token = document.createElement('div');
+                token.id = `token-${idx}`;
+                token.className = 'player-token';
+                token.innerHTML = `
+                    <div class="w-full h-full rounded-full flex items-center justify-center text-xl sm:text-2xl md:text-3xl border-2 border-white shadow-md"
+                         style="background-color: ${player.color};">
+                        <span>${player.emoji}</span>
+                    </div>
+                `;
+                layer.appendChild(token);
+            });
+
+            positionAllTokens();
+        }
+
+        function positionAllTokens(transitionType = 'normal') {
+            // Kelompokkan pemain berdasarkan kotak yang sama agar tidak saling menutupi
+            const cellGroups = {};
+            gameState.players.forEach((p, idx) => {
+                if (!cellGroups[p.pos]) cellGroups[p.pos] = [];
+                cellGroups[p.pos].push(idx);
+            });
+
+            // Offset kecil jika ada 2-4 pemain di satu kotak yang sama
+            const offsets = [
+                { dx: -1.4, dy: -1.4 },
+                { dx: 1.4, dy: -1.4 },
+                { dx: -1.4, dy: 1.4 },
+                { dx: 1.4, dy: 1.4 }
+            ];
+
+            gameState.players.forEach((player, idx) => {
+                const token = document.getElementById(`token-${idx}`);
+                if (!token) return;
+
+                token.classList.remove('climbing', 'sliding', 'token-active');
+                if (transitionType === 'climb') token.classList.add('climbing');
+                if (transitionType === 'slide') token.classList.add('sliding');
+
+                if (idx === gameState.currentPlayerIdx && !gameState.gameOver) {
+                    token.classList.add('token-active');
+                }
+
+                const { row, col } = getCellGridCoords(player.pos);
+                const group = cellGroups[player.pos];
+                const idxInGroup = group.indexOf(idx);
+
+                let offsetX = 0;
+                let offsetY = 0;
+                if (group.length > 1) {
+                    offsetX = offsets[idxInGroup].dx;
+                    offsetY = offsets[idxInGroup].dy;
+                }
+
+                // Posisi dalam persen relatif terhadap papan 10x10
+                const leftPct = col * 10 + 0.75 + offsetX;
+                const topPct = row * 10 + 0.75 + offsetY;
+
+                token.style.left = `${leftPct}%`;
+                token.style.top = `${topPct}%`;
+            });
+        }
+
+        /* =========================================================================
+           8. LOGIKA KOCOK DADU, LANGKAH PION, TANGGA KUIS & ULAR
+           ========================================================================= */
+        const DICE_ROTATIONS = {
+            1: 'rotateX(0deg) rotateY(0deg)',
+            2: 'rotateX(0deg) rotateY(-90deg)',
+            3: 'rotateX(0deg) rotateY(180deg)',
+            4: 'rotateX(0deg) rotateY(90deg)',
+            5: 'rotateX(-90deg) rotateY(0deg)',
+            6: 'rotateX(90deg) rotateY(0deg)'
+        };
+
+        function handleRollDice() {
+            if (gameState.isRolling || gameState.isMoving || gameState.gameOver) return;
+            initAudio();
+
+            gameState.isRolling = true;
+            updateUI();
+            SFX.roll();
+
+            const player = gameState.players[gameState.currentPlayerIdx];
+            setStatus(`${player.emoji} ${player.name} sedang mengocok dadu...`);
+
+            const cube = document.getElementById('dice-cube');
+            cube.classList.add('rolling-anim');
+
+            const rollResult = Math.floor(Math.random() * 6) + 1;
+
+            setTimeout(() => {
+                cube.classList.remove('rolling-anim');
+                cube.style.transform = DICE_ROTATIONS[rollResult];
+
+                gameState.isRolling = false;
+                addLog(`${player.emoji} <b>${player.name}</b> mendapat dadu angka <b>${rollResult}</b>.`);
+                movePlayerSteps(rollResult);
+            }, 750);
+        }
+
+        async function movePlayerSteps(steps) {
+            gameState.isMoving = true;
+            updateUI();
+
+            const player = gameState.players[gameState.currentPlayerIdx];
+            let direction = 1; // 1 = maju, -1 = mundur jika melewati 100
+
+            setStatus(`${player.emoji} ${player.name} melangkah ${steps} kotak...`);
+
+            for (let i = 0; i < steps; i++) {
+                await sleep(280);
+                if (player.pos === 100) {
+                    direction = -1; // Memantul mundur jika dadu berlebih
+                }
+                player.pos += direction;
+                SFX.step();
+                positionAllTokens('normal');
+                updateUI();
+            }
+
+            await sleep(250);
+            checkLandingTile();
+        }
+
+        function checkLandingTile() {
+            const player = gameState.players[gameState.currentPlayerIdx];
+            const pos = player.pos;
+
+            // 1. CEK MENANG (KOTAK 100)
+            if (pos === 100) {
+                gameState.isMoving = false;
+                gameState.gameOver = true;
+                updateUI();
+                SFX.win();
+                addLog(`🏆 <b>${player.emoji} ${player.name}</b> mencapai kotak 100 dan MENANG!`, 'bg-amber-100 text-amber-900 border-amber-400 font-bold');
+                showVictoryScreen(player);
+                return;
+            }
+
+            // 2. CEK PANGKAL TANGGA -> BUKA KUIS ANAK!
+            if (LADDERS[pos]) {
+                const targetTop = LADDERS[pos];
+                const question = getNextQuestion();
+                gameState.pendingLadder = {
+                    from: pos,
+                    to: targetTop,
+                    questionObj: question
+                };
+                SFX.quizOpen();
+                setStatus(`🪜 Wah! ${player.name} menemukan tangga di kotak ${pos}! Jawab kuisnya dulu ya!`);
+                addLog(`🪜 <b>${player.name}</b> berhenti di pangkal tangga (${pos} ➔ ${targetTop}). Menjawab kuis...`, 'bg-emerald-50 text-emerald-900 border-emerald-200');
+                openQuizModal(player, pos, targetTop, question);
+                return;
+            }
+
+            // 3. CEK KEPALA ULAR -> MELUNCUR TURUN!
+            if (SNAKES[pos]) {
+                const tailPos = SNAKES[pos];
+                SFX.snake();
+                setStatus(`🐍 Ups! ${player.name} bertemu ular di kotak ${pos}, meluncur ke ${tailPos}!`);
+                addLog(`🐍 Yah! <b>${player.name}</b> tergelincir ular dari kotak <b>${pos}</b> turun ke <b>${tailPos}</b>.`, 'bg-rose-50 text-rose-900 border-rose-200');
+
+                setTimeout(() => {
+                    player.pos = tailPos;
+                    positionAllTokens('slide');
+                    updateUI();
+                    setTimeout(() => {
+                        nextTurn();
+                    }, 950);
+                }, 400);
+                return;
+            }
+
+            // 4. KOTAK BIASA -> LANJUT GILIRAN BERIKUTNYA
+            nextTurn();
+        }
+
+        function nextTurn() {
+            gameState.isMoving = false;
+            gameState.currentPlayerIdx = (gameState.currentPlayerIdx + 1) % gameState.players.length;
+            positionAllTokens('normal');
+            updateUI();
+
+            const nextP = gameState.players[gameState.currentPlayerIdx];
+            setStatus(`Giliran ${nextP.emoji} ${nextP.name}! Ayo kocok dadunya.`);
+        }
+
+        /* =========================================================================
+           9. SISTEM KUIS INTERAKTIF TANGGA
+           ========================================================================= */
+        function getNextQuestion() {
+            if (gameState.usedQuestionIndices.length >= QUESTION_BANK.length) {
+                gameState.usedQuestionIndices = [];
+            }
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * QUESTION_BANK.length);
+            } while (gameState.usedQuestionIndices.includes(idx));
+
+            gameState.usedQuestionIndices.push(idx);
+            return QUESTION_BANK[idx];
+        }
+
+        function openQuizModal(player, fromPos, toPos, qObj) {
+            document.getElementById('quiz-category-badge').textContent = qObj.cat;
+            document.getElementById('quiz-ladder-badge').textContent = `🪜 Tangga: Kotak ${fromPos} ➔ ${toPos}`;
+            document.getElementById('quiz-player-avatar').textContent = player.emoji;
+            document.getElementById('quiz-player-name').textContent = player.name;
+            document.getElementById('quiz-emoji-hint').textContent = qObj.emoji;
+            document.getElementById('quiz-question-text').textContent = qObj.q;
+
+            const feedbackBox = document.getElementById('quiz-feedback');
+            feedbackBox.classList.add('hidden');
+
+            const optionsGrid = document.getElementById('quiz-options-grid');
+            optionsGrid.innerHTML = '';
+
+            const optionLabels = ['A', 'B', 'C', 'D'];
+            qObj.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quiz-opt-btn btn-3d bg-white hover:bg-sky-50 border-2 border-slate-300 border-b-4 rounded-2xl p-3.5 text-left flex items-center gap-3 font-bold text-slate-800 text-base sm:text-lg transition';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 font-display font-bold flex items-center justify-center shrink-0">
+                        ${optionLabels[idx]}
+                    </span>
+                    <span>${optText}</span>
+                `;
+                btn.onclick = () => handleQuizAnswer(idx, btn);
+                optionsGrid.appendChild(btn);
+            });
+
+            toggleModal('quiz-modal', true);
+        }
+
+        function handleQuizAnswer(selectedIdx, clickedBtn) {
+            const pending = gameState.pendingLadder;
+            if (!pending) return;
+
+            const qObj = pending.questionObj;
+            const isCorrect = (selectedIdx === qObj.answer);
+            gameState.lastQuizCorrect = isCorrect;
+
+            // Nonaktifkan semua tombol pilihan dan beri warna benar/salah
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === qObj.answer) {
+                    btn.classList.remove('bg-white', 'border-slate-300');
+                    btn.classList.add('!bg-emerald-100', '!border-emerald-500', 'text-emerald-900');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('bg-white', 'border-slate-300');
+                    btn.classList.add('!bg-rose-100', '!border-rose-500', 'text-rose-900');
+                }
+            });
+
+            const feedbackBox = document.getElementById('quiz-feedback');
+            const fbTitle = document.getElementById('quiz-feedback-title');
+            const fbDesc = document.getElementById('quiz-feedback-desc');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'text-emerald-900', 'bg-rose-50', 'border-rose-400', 'text-rose-900');
+
+            if (isCorrect) {
+                SFX.correct();
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+                fbTitle.textContent = '🎉 Yeay! Jawabanmu BENAR!';
+                fbDesc.textContent = `${qObj.explain} Kamu berhasil naik tangga ke kotak ${pending.to}!`;
+            } else {
+                SFX.wrong();
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+                fbTitle.textContent = '😊 Hampir Tepat! Belum Berhasil Naik Tangga';
+                fbDesc.textContent = `Jawaban yang benar adalah "${qObj.options[qObj.answer]}". ${qObj.explain} Tetap semangat ya!`;
+            }
+        }
+
+        function closeQuizAndProceed() {
+            toggleModal('quiz-modal', false);
+            const pending = gameState.pendingLadder;
+            const player = gameState.players[gameState.currentPlayerIdx];
+            gameState.pendingLadder = null;
+
+            if (gameState.lastQuizCorrect && pending) {
+                SFX.climb();
+                setStatus(`🪜 Hebat! ${player.name} memanjat tangga menuju kotak ${pending.to}!`);
+                addLog(`✅ Jawaban <b>${player.name}</b> BENAR! Naik tangga dari <b>${pending.from}</b> ke <b>${pending.to}</b>.`, 'bg-emerald-50 text-emerald-900 border-emerald-300');
+
+                player.pos = pending.to;
+                positionAllTokens('climb');
+                updateUI();
+
+                setTimeout(() => {
+                    nextTurn();
+                }, 950);
+            } else if (pending) {
+                setStatus(`${player.name} belum berhasil naik tangga dan tetap di kotak ${pending.from}.`);
+                addLog(`❌ Jawaban <b>${player.name}</b> kurang tepat. Tetap bertahan di kotak <b>${pending.from}</b>.`, 'bg-slate-100 text-slate-700 border-slate-300');
+                nextTurn();
+            }
+        }
+
+        /* =========================================================================
+           10. KEMENANGAN & UPDATE UI
+           ========================================================================= */
+        function showVictoryScreen(winner) {
+            document.getElementById('winner-avatar').textContent = winner.emoji;
+            document.getElementById('winner-avatar').style.backgroundColor = winner.color + '33';
+            document.getElementById('winner-name').textContent = winner.name;
+            toggleModal('win-modal', true);
+
+            // Efek Konfeti Meriah
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } });
+                setTimeout(() => {
+                    confetti({ particleCount: 80, angle: 60, spread: 65, origin: { x: 0 } });
+                    confetti({ particleCount: 80, angle: 120, spread: 65, origin: { x: 1 } });
+                }, 400);
+            }
+        }
+
+        function updateUI() {
+            if (!gameState.players.length) return;
+
+            const activeP = gameState.players[gameState.currentPlayerIdx];
+            document.getElementById('active-player-avatar').textContent = activeP.emoji;
+            document.getElementById('active-player-name').textContent = activeP.name;
+            document.getElementById('active-player-pos').textContent = activeP.pos;
+
+            const turnCard = document.getElementById('turn-card');
+            turnCard.style.borderColor = activeP.color;
+
+            const btnRoll = document.getElementById('btn-roll');
+            btnRoll.disabled = gameState.isRolling || gameState.isMoving || gameState.gameOver;
+
+            // Update daftar kartu posisi semua pemain
+            const listContainer = document.getElementById('players-list');
+            listContainer.innerHTML = '';
+
+            gameState.players.forEach((p, idx) => {
+                const isTurn = (idx === gameState.currentPlayerIdx && !gameState.gameOver);
+                const card = document.createElement('div');
+                card.className = `flex items-center justify-between p-2.5 rounded-2xl border-2 transition ${
+                    isTurn ? `${p.bgLight} ${p.border} shadow-sm scale-[1.02]` : 'bg-slate-50/90 border-slate-200'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-2xl shrink-0">${p.emoji}</span>
+                        <div class="truncate">
+                            <p class="font-bold text-xs sm:text-sm text-slate-800 truncate">${p.name}</p>
+                            <p class="text-[11px] font-bold ${isTurn ? p.text : 'text-slate-400'}">
+                                ${isTurn ? '⭐ Gilirannya' : 'Menunggu'}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 font-display font-bold text-sm sm:text-base text-slate-800 shrink-0">
+                        ${p.pos}
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function setStatus(text) {
+            document.getElementById('status-text').textContent = text;
+        }
+
+        function addLog(htmlMessage, extraClass = 'bg-slate-50 text-slate-700 border-slate-200') {
+            const logContainer = document.getElementById('game-log');
+            const item = document.createElement('div');
+            item.className = `px-3 py-1.5 rounded-xl border ${extraClass}`;
+            item.innerHTML = htmlMessage;
+            logContainer.prepend(item);
+        }
+
+        function toggleModal(modalId, show) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            if (show) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        /* =========================================================================
+           11. INISIALISASI SAAT HALAMAN DIMUAT
+           ========================================================================= */
+        window.onload = function () {
+            buildBoard();
+            setPlayerCount(4);
+        };
+    </script>
+</body>
+</html>
